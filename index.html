@@ -55,7 +55,8 @@ button:disabled { opacity: .65; cursor: wait; }
 (async () => {
   const base = 'https://rwzktbohidfjhmykqjjq.supabase.co';
   const callback = 'https://myon.wdwave.kr/';
-  const release = {"digest":"c243154ebd1c82daffa99d2437917bdb1bbf1ad83d88f538cee227f36144c447","gzip":"c9532f0bd5c4872bca0f06d60ec2e035f7e91a53b88c3966eb9243b9268cb86c","size":9392901,"compressed":4318497,"parts":48};
+  const release = {"digest":"409564c667aceba257d81701afa50874918149b2b596d4439dbee02876258f5d","gzip":"86eeb6137684c585b387e0061b4f6d56106f115b48f23c464328e8043b9e3dbf","size":4899601,"compressed":3066653,"parts":35};
+  const bibleRelease = {"digest":"8e9520a3408407db3a296c834faa42c0c5d492fcf0006bfa18700d909f9feb46","gzip":"ee168af0b41f49fc01ff2493ae867dcf48bf8a5763bfcac3235fe696ac5f2b7c","size":4500716,"compressed":1238707,"parts":14};
   const apiKey = 'sb_publishable_ahMFRBwmwVpKV6QqivsU7A_tu-Kw9bC';
   const workspaceScopes = ['drive.file','calendar.events.readonly','tasks.readonly']
     .map(name => 'https://www.googleapis.com/auth/' + name).join(' ');
@@ -107,6 +108,45 @@ button:disabled { opacity: .65; cursor: wait; }
       document.body.append(script);
       script.remove();
     }
+  }
+
+  async function readRelease(release, token) {
+    if (signedOut) return null;
+    const parts = [];
+    const pageSize = 10;
+    const pagesPerBatch = 3;
+    for (let batchStart = 0; batchStart < release.parts; batchStart += pageSize * pagesPerBatch) {
+      const requests = [];
+      const batchEnd = Math.min(batchStart + pageSize * pagesPerBatch, release.parts);
+      for (let start = batchStart; start < batchEnd; start += pageSize) {
+        const path = '/rest/v1/myon_release_parts?select=part,body&release_id=eq.'
+          + release.digest + '&order=part.asc&limit=' + pageSize + '&offset=' + start;
+        requests.push(request(path, 'GET', undefined, token));
+      }
+      // Promise.all preserves request order even when pages arrive out of order.
+      const pages = await Promise.all(requests);
+      if (signedOut) return null;
+      for (const rows of pages) {
+        if (!Array.isArray(rows) || rows.length !== Math.min(pageSize, release.parts - parts.length)) {
+          throw Error('배포 파일을 읽을 수 없어요.');
+        }
+        for (const row of rows) {
+          if (row.part !== parts.length || typeof row.body !== 'string') {
+            throw Error('배포 파일을 읽을 수 없어요.');
+          }
+          parts.push(row.body);
+        }
+      }
+    }
+    const binary = atob(parts.join(''));
+    if(binary.length!==release.compressed)throw Error('배포 파일의 크기를 확인해 주세요.');
+    const packed=Uint8Array.from(binary,c=>c.charCodeAt(0));
+    const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const bytes=await new Response(stream).arrayBuffer();
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+    if (signedOut) return null;
+    if(digest!==release.digest || bytes.byteLength!==release.size)throw Error('배포 파일을 확인하지 못했어요.');
+    return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
   }
 
   async function request(path, method, body, token) {
@@ -218,43 +258,11 @@ button:disabled { opacity: .65; cursor: wait; }
       sessionStorage.setItem('myon125.drive-used','yes');
     }
     if (signedOut) return;
-    const parts = [];
-    const pageSize = 10;
-    const pagesPerBatch = 3;
-    for (let batchStart = 0; batchStart < release.parts; batchStart += pageSize * pagesPerBatch) {
-      const requests = [];
-      const batchEnd = Math.min(batchStart + pageSize * pagesPerBatch, release.parts);
-      for (let start = batchStart; start < batchEnd; start += pageSize) {
-        const path = '/rest/v1/myon_release_parts?select=part,body&release_id=eq.'
-          + release.digest + '&order=part.asc&limit=' + pageSize + '&offset=' + start;
-        requests.push(request(path, 'GET', undefined, session.access_token));
-      }
-      // Promise.all preserves request order even when pages arrive out of order.
-      const pages = await Promise.all(requests);
-      if (signedOut) return;
-      for (const rows of pages) {
-        if (!Array.isArray(rows) || rows.length !== Math.min(pageSize, release.parts - parts.length)) {
-          throw Error('배포 파일을 읽을 수 없어요.');
-        }
-        for (const row of rows) {
-          if (row.part !== parts.length || typeof row.body !== 'string') {
-            throw Error('배포 파일을 읽을 수 없어요.');
-          }
-          parts.push(row.body);
-        }
-      }
-    }
-    const binary = atob(parts.join(''));
-    if(binary.length!==release.compressed)throw Error('배포 파일의 크기를 확인해 주세요.');
-    const packed=Uint8Array.from(binary,c=>c.charCodeAt(0));
-    const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const bytes=await new Response(stream).arrayBuffer();
-    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+    const trustedHtml = await readRelease(release, session.access_token);
     if (signedOut) return;
-    if(digest!==release.digest || bytes.byteLength!==release.size)throw Error('배포 파일을 확인하지 못했어요.');
     if(!fromDrive) history.replaceState(null,'',location.pathname+route);
     window.myonVerifiedOwner=user.id;
-    const trustedHtml = new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    window.myonLoadBibleText = token => readRelease(bibleRelease, token);
     document.open();
     document.write(allowLibraryPdf(trustedHtml));
     const entrance = document.getElementById('myone-entrance');
