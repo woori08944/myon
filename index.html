@@ -77,6 +77,29 @@ button:disabled { opacity: .65; cursor: wait; }
     signIn.disabled = false;
     signOut.hidden = true;
   };
+  function allowLibraryPdf(html) {
+    return html.replace(/(<meta[^>]*http-equiv="Content-Security-Policy"[^>]*content=")([^"]+)(?=")/i,
+      (_whole, prefix, policy) => {
+        const preview = location.origin + '/myon-preview/';
+        const share = ['/myon-share-library.js','/myon-share-files','/myon-pending-share/']
+          .map(path => location.origin + path).join(' ');
+        return prefix + policy.replace(/(script-src [^;]+)/i, '$1 ' + preview)
+          .replace(/(connect-src [^;]+)/i, '$1 ' + share);
+      });
+  }
+  async function installLibraryShare() {
+    const response = await fetch('/myon-share-library.js', {cache:'no-cache'});
+    if (!response.ok) return;
+    const bytes = await response.arrayBuffer();
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+      value => value.toString(16).padStart(2,'0')).join('');
+    if (digest !== '107aa834232ac87f7fd438666efa00b5d57311025001f70a5b6b5b8dba9b56b8') return;
+    const script = document.createElement('script');
+    script.textContent = new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    document.body.append(script);
+    script.remove();
+  }
+
   async function request(path, method, body, token) {
     const headers = {apikey:apiKey};
     if (token) headers.Authorization = 'Bearer ' + token;
@@ -224,7 +247,7 @@ button:disabled { opacity: .65; cursor: wait; }
     window.myonVerifiedOwner=user.id;
     const trustedHtml = new TextDecoder('utf-8',{fatal:true}).decode(bytes);
     document.open();
-    document.write(trustedHtml);
+    document.write(allowLibraryPdf(trustedHtml));
     const entrance = document.getElementById('myone-entrance');
     const card = entrance?.querySelector('.myone-entrance-card');
     if (card && !entrance.hidden) {
@@ -238,6 +261,7 @@ button:disabled { opacity: .65; cursor: wait; }
       observer.observe(entrance, {attributes:true, attributeFilter:['hidden'], childList:true, characterData:true, subtree:true});
     }
     document.close();
+    void installLibraryShare().catch(() => {});
   } catch (error) {
     if (signedOut) return;
     if ([400,401,403].includes(error.status)) clear();

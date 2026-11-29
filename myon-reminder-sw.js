@@ -95,3 +95,6 @@ self.addEventListener('fetch',event=>{
     event.respondWith(readSharedRecording(event.request));
   }
 });
+
+
+importScripts("/myon-library-share-sw.js");
