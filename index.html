@@ -55,7 +55,8 @@ button:disabled { opacity: .65; cursor: wait; }
 (async () => {
   const base = 'https://rwzktbohidfjhmykqjjq.supabase.co';
   const callback = 'https://myon.wdwave.kr/';
-  const release = {"digest":"409564c667aceba257d81701afa50874918149b2b596d4439dbee02876258f5d","gzip":"86eeb6137684c585b387e0061b4f6d56106f115b48f23c464328e8043b9e3dbf","size":4899601,"compressed":3066653,"parts":35};
+  const release = {"digest":"c26aa3057ad4c2cab74a4cccac43e62803d62fdda13fdb4abdc9562e7a03c659","gzip":"a40b797ab6c5c7505b51996932affb71baa823110f442fffe459096488097f16","size":4147533,"compressed":2498154,"parts":28};
+  const fontReleases = {"reading":{"digest":"72e5c8e133f1c788f8b6b9502fe26e9dff59b4eed6b85d98f353643c525040cb","gzip":"2dcb304a21c4af6c8060d5813bc5af3660efcd01dbd1dcd83565d04ee7e32361","size":279428,"compressed":279484,"parts":4},"serif":{"digest":"7b9bd7eba8d4b0c36e29cc531052a06874ec99589d94c5404336480d67565120","gzip":"871c06d7371c33bf97651719f18a1c97ee813dbfa428eaef9e72de0515c284e7","size":285752,"compressed":285827,"parts":4}};
   const bibleRelease = {"digest":"8e9520a3408407db3a296c834faa42c0c5d492fcf0006bfa18700d909f9feb46","gzip":"ee168af0b41f49fc01ff2493ae867dcf48bf8a5763bfcac3235fe696ac5f2b7c","size":4500716,"compressed":1238707,"parts":14};
   const apiKey = 'sb_publishable_ahMFRBwmwVpKV6QqivsU7A_tu-Kw9bC';
   const workspaceScopes = ['drive.file','calendar.events.readonly','tasks.readonly']
@@ -110,7 +111,7 @@ button:disabled { opacity: .65; cursor: wait; }
     }
   }
 
-  async function readRelease(release, token) {
+  async function readReleaseBytes(release, token) {
     if (signedOut) return null;
     const parts = [];
     const pageSize = 10;
@@ -146,7 +147,12 @@ button:disabled { opacity: .65; cursor: wait; }
     const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
     if (signedOut) return null;
     if(digest!==release.digest || bytes.byteLength!==release.size)throw Error('배포 파일을 확인하지 못했어요.');
-    return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    return bytes;
+  }
+
+  async function readRelease(release, token) {
+    const bytes = await readReleaseBytes(release,token);
+    return bytes && new TextDecoder('utf-8',{fatal:true}).decode(bytes);
   }
 
   async function request(path, method, body, token) {
@@ -263,6 +269,8 @@ button:disabled { opacity: .65; cursor: wait; }
     if(!fromDrive) history.replaceState(null,'',location.pathname+route);
     window.myonVerifiedOwner=user.id;
     window.myonLoadBibleText = token => readRelease(bibleRelease, token);
+    window.myonLoadFont = (key,token) => Object.hasOwn(fontReleases,key)
+      ? readReleaseBytes(fontReleases[key],token) : Promise.reject(new Error('등록된 글꼴을 확인해 주세요.'));
     document.open();
     document.write(allowLibraryPdf(trustedHtml));
     const entrance = document.getElementById('myone-entrance');
