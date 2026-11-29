@@ -442,15 +442,21 @@
     }
     return last;
   }
-  async function renderPdf(file, panel, signal) {
+  function loadPdfRuntime() {
     pdfRuntime ||= import('/myon-preview/pdf.min.mjs').then(runtime => {
       runtime.GlobalWorkerOptions.workerSrc = '/myon-preview/pdf.worker.min.mjs';
       return runtime;
-    });
-    const pdf = await pdfRuntime;
+    }).catch(error => { pdfRuntime = undefined; throw error; });
+    return pdfRuntime;
+  }
+
+  const pdfParameters = data => ({data,isEvalSupported:false,useWasm:false,useSystemFonts:true,useWorkerFetch:false});
+
+  async function renderPdf(file, panel, signal, initialPage = 1) {
+    const pdf = await loadPdfRuntime();
     const data = new Uint8Array(await file.arrayBuffer());
     if (signal.aborted) return;
-    const task = pdf.getDocument({data,isEvalSupported:false,useWasm:false,useSystemFonts:true,useWorkerFetch:false});
+    const task = pdf.getDocument(pdfParameters(data));
     signal.addEventListener('abort', () => { void task.destroy().catch(() => {}); }, {once:true});
     const book = await task.promise;
     if (signal.aborted) return;
@@ -483,7 +489,7 @@
         next.disabled = page === book.numPages;
       } catch { if (!signal.aborted) panel.textContent = 'PDF를 미리 볼 수 없어요. 원본을 열어 주세요.'; }
     }
-    await display(1);
+    await display(Math.min(initialPage,book.numPages));
   }
   function asImage(file) {
     return new Promise((resolve,reject) => {
@@ -493,7 +499,7 @@
       reader.readAsDataURL(file);
     });
   }
-  async function previewFile(file, panel, signal, row) {
+  async function previewFile(file, panel, signal, row, initialTime) {
     const mime = mimeFor(file.type,file.name);
     if (mime === 'application/pdf') return renderPdf(file,panel,signal);
     if (/^text\/(plain|csv|markdown)$/u.test(mime)) {
@@ -522,11 +528,17 @@
     signal.addEventListener('abort', () => { media.pause(); URL.revokeObjectURL(source); }, {once:true});
     media.addEventListener('error', () => { if (!signal.aborted) panel.textContent = '이 기기에서 재생할 수 없어요. Drive 원본에서 열어 주세요.'; });
     panel.replaceChildren(media);
-    if (row && mediaType === 'audio') keepPosition(media,row,panel,signal);
-    media.src = source;
+    if (row && mediaType === 'audio') keepPosition(media,row,panel,signal,initialTime);
+    else if (initialTime != null) media.addEventListener('loadedmetadata', () => seekTo(media,initialTime),{once:true});
+    media.src = initialTime == null ? source : source+'#t='+initialTime;
+    if (initialTime != null) void media.play().catch(() => {});
   }
 
-  function keepPosition(media,row,panel,signal) {
+  function seekTo(media,seconds) {
+    if (Number.isFinite(media.duration) && seconds >= 0 && seconds < media.duration) media.currentTime = seconds;
+  }
+
+  function keepPosition(media,row,panel,signal,initialTime) {
     const owner = myonState.owner;
     const progress = node('p','','form-note');
     progress.hidden = true;
@@ -535,9 +547,11 @@
     let changed = false;
     let lastTick = Date.now();
     media.addEventListener('loadedmetadata', () => {
-      if (!(saved > 0 && Number.isFinite(media.duration) && saved < media.duration - .5)) return;
-      media.currentTime = saved;
-      progress.textContent = Math.floor(saved / 60) + ':' + String(saved % 60).padStart(2,'0') + '부터 이어 듣기';
+      const start = initialTime ?? saved;
+      if (!(start > 0 && Number.isFinite(media.duration) && start < media.duration - .5)) return;
+      seekTo(media,start);
+      progress.textContent = Math.floor(start / 60) + ':' + String(Math.floor(start % 60)).padStart(2,'0') +
+        (initialTime == null ? '부터 이어 듣기' : '부터 듣기');
       progress.hidden = false;
     },{once:true});
     media.addEventListener('play', () => { changed = true; });
@@ -648,6 +662,16 @@
     if (scheduled) return;
     scheduled = true;
     queueMicrotask(() => { scheduled = false; refresh(); });
+  }
+  if (typeof installLibraryContentSearch === 'function') {
+    try {
+      installLibraryContentSearch({
+        node, button, maxBytes, driveId, mimeFor, connected, renderPdf, loadPdfRuntime,
+        pdfParameters, previewFile, applicationReady, notify
+      });
+    } catch (error) {
+      console.error('마이온 자료실 내용 검색을 연결하지 못했어요.',error);
+    }
   }
   window.addEventListener('hashchange',schedule);
   const view = document.getElementById('view');

@@ -81,23 +81,32 @@ button:disabled { opacity: .65; cursor: wait; }
     return html.replace(/(<meta[^>]*http-equiv="Content-Security-Policy"[^>]*content=")([^"]+)(?=")/i,
       (_whole, prefix, policy) => {
         const preview = location.origin + '/myon-preview/';
-        const share = ['/myon-share-library.js','/myon-share-files','/myon-pending-share/']
+        const share = ['/myon-share-library.js','/myon-library-content.js','/myon-share-files','/myon-pending-share/']
           .map(path => location.origin + path).join(' ');
         return prefix + policy.replace(/(script-src [^;]+)/i, '$1 ' + preview)
           .replace(/(connect-src [^;]+)/i, '$1 ' + share);
       });
   }
-  async function installLibraryShare() {
-    const response = await fetch('/myon-share-library.js', {cache:'no-cache'});
-    if (!response.ok) return;
+  async function readLibraryScript(path,expected) {
+    const response = await fetch(path, {cache:'no-cache',signal:AbortSignal.timeout(7000)});
+    if (!response.ok) return '';
     const bytes = await response.arrayBuffer();
-    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
       value => value.toString(16).padStart(2,'0')).join('');
-    if (digest !== '107aa834232ac87f7fd438666efa00b5d57311025001f70a5b6b5b8dba9b56b8') return;
-    const script = document.createElement('script');
-    script.textContent = new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-    document.body.append(script);
-    script.remove();
+    return digest===expected ? new TextDecoder('utf-8',{fatal:true}).decode(bytes) : '';
+  }
+  async function installLibraryShare() {
+    const scripts = await Promise.allSettled([
+      readLibraryScript('/myon-library-content.js','6e100ad46339e9ee318b2a86acd1ed892eb90be19f8384de7525b7a45cb36740'),
+      readLibraryScript('/myon-share-library.js','319070b34630b711aa1ec5e3b5c6dcb9eaafcdad58a21779efe6c3ee111228ca')
+    ]);
+    for (const result of scripts) {
+      if (result.status!=='fulfilled' || !result.value) continue;
+      const script = document.createElement('script');
+      script.textContent = result.value;
+      document.body.append(script);
+      script.remove();
+    }
   }
 
   async function request(path, method, body, token) {
