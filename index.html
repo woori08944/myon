@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta name="myon-interface" content="menu-memo-v2">
+  <meta name="myon-interface" content="work-menu-v1">
 <meta charset="utf-8">
 <meta name="myon-entry" content="restored-card-v1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -570,6 +570,34 @@ body { margin: 0; }
           .replace(/(connect-src [^;]+)/i, '$1 ' + share);
       });
   }
+  // The approved menu release is an integrity-checked delta for the authenticated application.
+  // Offsets use UTF-16. Referenced spans reuse assets from the previously verified release.
+  async function applyWorkMenuRelease(html) {
+    const original = html.replace(/\r\n?/g, '\n');
+    const sha256 = async text => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',
+      new TextEncoder().encode(text))), byte => byte.toString(16).padStart(2, '0')).join('');
+    try {
+      const patch = JSON.parse(await readLibraryScript('/myon-work-menu-679b05869b2c.json', '679b05869b2cd0f5553c183d77b5d7a8d2b9c16e5bf8f5da4cce3c15e20819d6'));
+      if (await sha256(original) !== patch.source) throw Error('메뉴 원본 버전이 달라요.');
+      const chunks = [];
+      let cursor = 0;
+      for (const [offset, remove, insert] of patch.edits) {
+        chunks.push(original.slice(cursor, offset));
+        for (const fragment of insert) {
+          chunks.push(typeof fragment === 'string' ? fragment : original.slice(fragment[0], fragment[0]+fragment[1]));
+        }
+        cursor = offset + remove;
+      }
+      chunks.push(original.slice(cursor));
+      const result = chunks.join('');
+      if (await sha256(result) !== patch.result) throw Error('메뉴 릴리스를 확인해 주세요.');
+      return result;
+    } catch (error) {
+      console.warn('메뉴를 불러오지 못해 이전 화면을 엽니다.', error.message);
+      return html;
+    }
+  }
+
   async function readLibraryScript(path,expected) {
     const response = await fetch(path, {cache:'no-cache',signal:AbortSignal.timeout(7000)});
     if (!response.ok) return '';
@@ -580,9 +608,9 @@ body { margin: 0; }
   }
   async function installLibraryShare() {
     const scripts = await Promise.allSettled([
-      readLibraryScript('/myon-library-content-design.js','6ca6ed7e9aa6d4684475d507e8000dfe4ac3d1b22c9835dd7e0efee9d9b953cd')
-        .catch(() => '').then(result => result || readLibraryScript('/myon-library-content.js','6e100ad46339e9ee318b2a86acd1ed892eb90be19f8384de7525b7a45cb36740')),
-      readLibraryScript('/myon-share-library.js','319070b34630b711aa1ec5e3b5c6dcb9eaafcdad58a21779efe6c3ee111228ca')
+      readLibraryScript('/myon-library-content-design.js','42ca67ee71723acd128e29bba927f1d5bc279da7735eba56db4a4101456aa226')
+        .catch(() => '').then(result => result || readLibraryScript('/myon-library-content.js','fb47f6c1e427345606c50c03269cf493c55a06c3b3365fca43ee45f024187987')),
+      readLibraryScript('/myon-share-library.js','7a9287cc8c3671ac713e2960f469c0561efc9b32cc204f6853b131b5913ab2a1')
     ]);
     for (const result of scripts) {
       if (result.status!=='fulfilled' || !result.value) continue;
@@ -755,8 +783,11 @@ body { margin: 0; }
     window.myonLoadDocumentAssets = token => readRelease(documentAssetsRelease, token);
     window.myonLoadFont = (key,token) => Object.hasOwn(fontReleases,key)
       ? readReleaseBytes(fontReleases[key],token) : Promise.reject(new Error('등록된 글꼴을 확인해 주세요.'));
+    const application = attachDailyQuickMemo(applyMenuAndQuickMemo(attachTourHub(attachOniDesign(attachDeskDesign(attachWorkshopLibrary(attachWorkshopHome(attachDocumentTools(trustedHtml))))))));
+    const approvedApplication = await applyWorkMenuRelease(application);
+    if (signedOut) return;
     document.open();
-    document.write(allowLibraryPdf(attachDailyQuickMemo(applyMenuAndQuickMemo(attachTourHub(attachOniDesign(attachDeskDesign(attachWorkshopLibrary(attachWorkshopHome(attachDocumentTools(trustedHtml))))))))));
+    document.write(allowLibraryPdf(approvedApplication));
     const entrance = document.getElementById('myone-entrance');
     const card = entrance?.querySelector('.myone-entrance-card');
     if (card && !entrance.hidden) {

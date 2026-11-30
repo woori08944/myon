@@ -276,7 +276,7 @@ function installLibraryContentSearch({
       (visible.length ? '<ul class="library143-rows library144-list">'+visible.map(library144Row).join('')+'</ul>' :
         !matchList.length && !task?.pending ? empty(terms.length || filters.files.kind ? '검색 조건에 맞는 자료가 없어요.' :
           favorites ? '별표를 누르면 여기에 모여요.' : filters.files.folder===workshopLibraryFolder ?
-            '작업노트의 파일이나 링크를 자료실에 연결하면 여기에서 볼 수 있어요.' : '등록한 자료가 없어요.') : '');
+            '업무노트의 파일이나 링크를 자료실에 연결하면 여기에서 볼 수 있어요.' : '등록한 자료가 없어요.') : '');
     const controls = short && metadata.length>libraryRecentCount ?
       '<div class="file-table-footer"><button class="btn subtle" type="button" data-action="toggle-library-all">'+
       (all?'최근 자료만 보기':'전체 자료 보기')+'</button></div>' : '';

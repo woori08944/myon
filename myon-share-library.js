@@ -205,7 +205,7 @@
     group.value = 'folder:' + defaultLibraryFolder[kindFor(mimeFor(entries[0].mime, entries[0].name))];
     const updateDestination = () => {
       help.textContent = group.value === faxDestination
-        ? '받은 팩스는 업무공간의 작업노트에서 보입니다. 원본은 기존 Google Drive ‘나의 작업장’에 보관됩니다.'
+        ? '받은 팩스는 업무공간의 업무노트에서 보입니다. 원본은 기존 Google Drive ‘나의 작업장’에 보관됩니다.'
         : '저장 위치에서 받은 팩스를 고르면 업무공간으로 보낼 수 있어요. 원본은 기존 Google Drive ‘나의 작업장’에 보관됩니다.';
     };
     group.addEventListener('change',updateDestination);
@@ -284,7 +284,7 @@
         const destination = classification === faxDestination ? 'workshop' : 'files';
         location.hash = routeUrl(destination,picked.length === 1 ? last : '');
         notify(classification === faxDestination
-          ? '받은 팩스를 업무공간에 담았어요. PC에서도 작업노트에서 볼 수 있어요.'
+          ? '받은 팩스를 업무공간에 담았어요. PC에서도 업무노트에서 볼 수 있어요.'
           : '저장 확인 · 같은 계정의 PC에서도 열 수 있어요.');
       } catch(error) { status.textContent = error.message; }
       finally {

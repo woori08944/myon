@@ -303,7 +303,7 @@ function installLibraryContentSearch({
     const add=!searching&&!favorites&&!linkedWork&&!filters.files.folder;
     const title=searching?'맞는 자료를 찾지 못했어요':favorites?'즐겨찾기가 비어 있어요':'아직 모아둔 자료가 없어요';
     const hint=searching?'검색어나 필터를 바꿔 보세요.':favorites?'자료 옆 별표를 누르면 여기에 모여요.':
-      linkedWork?'작업노트에서 연결한 파일이나 링크가 여기에 모여요.':add?'파일이나 링크를 추가하면 여기서 다시 찾을 수 있어요.':'';
+      linkedWork?'업무노트에서 연결한 파일이나 링크가 여기에 모여요.':add?'파일이나 링크를 추가하면 여기서 다시 찾을 수 있어요.':'';
     return '<div class="files-empty"><span class="files-empty-icon" aria-hidden="true">'+icon(searching?'search':'folder')+'</span><strong>'+title+'</strong><p>'+hint+'</p>'+
       (add?'<button type="button" class="btn primary" data-myon-library-add>첫 자료 추가</button>':'')+'</div>';
   }
