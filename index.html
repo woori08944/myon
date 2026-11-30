@@ -112,80 +112,118 @@ button:disabled { opacity: .65; cursor: wait; }
     // These render functions run in the signed app, alongside its existing routes and actions.
     function workshopIndex(projects, mode = '') {
       const ordered = workshopOrder(projects);
-      const hero = '<header class="notebook-cover workshop-home-cover">' +
-        heading(workNotebookTitle, '', workshopButton('새 작업', 'new', 'primary')) + '</header>';
+      const search = mode ? '' : '<div class="file-toolbar"><label class="searchbox">' + icon('search') +
+        '<input type="search" id="workshop-find" aria-label="내 작업 검색" placeholder="작업 이름·기록·다음 할 일 검색"></label></div>';
+      const hero = '<header class="files-hero"><div class="files-hero-copy"><h1 tabindex="-1">작업노트</h1>' +
+        '<p>하던 일을 이어 쓰고, 완성한 글은 도서관에 담아요.</p><div class="files-intake">' +
+        '<button class="btn primary" type="button" data-workshop-action="new">' + icon('plus') + '새 작업</button>' +
+        '<button class="btn subtle" type="button" data-workshop-action="file-start">' + icon('folder') + '파일로 시작</button></div>' +
+        search + '</div></header>';
+
+      const shortcut = (page, symbol, label, detail) => '<a href="' + routeUrl(page) + '"><span class="files-service-icon">' +
+        icon(symbol) + '</span><span class="files-service-name"><strong>' + label + '</strong><small>' + detail +
+        '</small></span><span class="files-link-arrow">' + icon('arrow') + '</span></a>';
+      const aside = '<aside class="files-aside"><section><h2>작업 바로가기</h2><div class="library-location-links">' +
+        shortcut('files','folder','나의 자료실','작업에 쓸 자료 찾기') +
+        shortcut('book-library','readingBook','마이온 도서관','완성한 글과 책 열기') + '</div></section>' +
+        (myonLocal ? '' : '<div class="files-tools">' + workshopButton('Drive 기존 파일 연결','drive-existing') + '</div>') + '</aside>';
+
       let panel;
       if (mode === 'memos') {
         panel = workshopMemoCards(ordered);
       } else if (mode === 'made') {
         const groups = ordered.map(project => {
-          const items = workshopAssets(project).map(asset =>
-            '<a class="workshop-card" href="' + asset.href + '"><span class="workshop-row-mark">' +
-            icon(asset.symbol) + '</span><strong>' + escape(asset.title) +
-            '</strong><small>' + escape(asset.meta) + '</small>' + icon('arrow') + '</a>');
-          return items.length ? '<section class="notebook-group"><h3>' + escape(project.title) +
-            '</h3><div class="workshop-grid">' + items.join('') + '</div></section>' : '';
+          const assets = workshopAssets(project);
+          if (!assets.length) return '';
+          return '<section class="notebook-group"><h3>' + escape(project.title) + '</h3><div class="workshop-grid">' +
+            assets.map(asset => '<a class="workshop-card" href="' + asset.href + '"><span class="workshop-row-mark">' +
+              icon(asset.symbol) + '</span><strong>' + escape(asset.title) + '</strong><small>' + escape(asset.meta) +
+              '</small>' + icon('arrow') + '</a>').join('') + '</div></section>';
         }).join('');
-        panel = '<section class="notebook-block"><h2>작업 결과물</h2>' +
-          (groups || empty('작업에 붙인 파일·링크·노래가 아직 없어요.')) + '</section>';
+        panel = '<h2>작업 결과물</h2>' + (groups || empty('작업에 붙인 파일·링크·노래가 아직 없어요.'));
       } else {
-        const ongoing = ordered.filter(p => !p.completedAt);
-        const [latest, ...others] = ongoing;
-        const completed = ordered.filter(p => p.completedAt);
+        const active = ordered.filter(project => !project.completedAt);
+        const completed = ordered.filter(project => project.completedAt);
         const card = (project, featured) => {
           const title = project.title.trim();
           const next = (project.nextStep || '').trim();
-          const remembered = featured ? workshopSnippet(
-            project.notes?.at(-1)?.body || workshopOrigin(project)?.body || project.description, 90
-          ).trim() : '';
-          const last = remembered && remembered !== title && remembered !== next ? remembered : '';
-          return '<a class="workshop-project' + (featured ? ' featured' : '') +
-            '" href="' + workshopRoute(project.id) + '"><div><strong>' + escape(title) +
-            '</strong>' + (last ? '<small>마지막 기록 · ' + escape(last) + '</small>' : '') + (next && next !== title ? '<small>다음 할 일 · ' + escape(next) + '</small>' : '') +
-            '</div><span class="open-project">' + (featured ? '이어서 열기 ' : '') + icon('arrow') + '</span></a>';
+          const origin = workshopOrigin(project)?.body;
+          const last = workshopSnippet(project.notes?.at(-1)?.body || origin || project.description,90).trim();
+          const words = [title, next, project.topic, project.description, origin,...(project.notes || []).flatMap(n => [n.title,n.body])];
+          return '<a class="workshop-project" data-work-words="' + escape(words.filter(Boolean).join(' ').normalize('NFKC').toLocaleLowerCase('ko')) +
+            '" href="' + workshopRoute(project.id) + '"><span class="files-empty-icon">' + icon('note') +
+            '</span><span class="workshop-project-text"><strong>' + escape(title) + '</strong>' +
+            (featured && last && last !== title && last !== next ? '<small>마지막 기록 · ' + escape(last) + '</small>' : '') +
+            (next && !project.completedAt && next !== title ? '<small>다음 할 일 · ' + escape(next) + '</small>' : '') +
+            '</span><span class="open-project">' + (featured ? '이어서 열기' : '') + icon('arrow') + '</span></a>';
         };
-        const resume = '<section><h2>이어서 할 작업</h2>' +
-          (latest ? card(latest, true) : empty(completed.length ? '진행 중인 작업이 없어요.' : '새 작업을 눌러 첫 작업의 이름을 적어 보세요.')) + '</section>';
-        const rest = others.length ? '<section><h2>다른 작업</h2>' +
-          others.map(project => card(project, false)).join('') + '</section>' : '';
-        const files = '<details class="notebook-footer"><summary>파일과 Drive</summary><div class="workshop-actions">' +
-          workshopButton('파일로 새 작업 시작','file-start') +
-          (myonLocal ? '' : workshopButton('Drive 기존 파일 연결','drive-existing')) + '</div></details>';
-        panel = '<div class="workshop-home-columns"><section class="notebook-block workshop-home-list">' +
-          resume + rest + (completed.length ? '<details class="notebook-footer"><summary>완료한 작업 · '+completed.length+'</summary>'+completed.map(p => card(p,false)).join('')+'</details>' : '') + '</section><aside class="notebook-block workshop-home-files" aria-label="파일과 Drive">' +
-          files + '</aside></div>';
+        const sectionHead = '<div class="workshop-section-head"><h2>이어서 할 작업</h2><span>' + active.length + '건</span></div>';
+        const ongoing = active.map((project,i) => card(project,i === 0)).join('') ||
+          '<div class="files-empty"><span class="files-empty-icon">' + icon('note') + '</span><strong>진행 중인 작업이 없어요</strong><p>새 작업을 눌러 첫 기록을 남겨 보세요.</p></div>';
+        panel = '<section data-work-active>' + sectionHead + ongoing + '</section>' +
+          (completed.length ? '<details data-work-done><summary>완료한 작업 · ' + completed.length + '</summary>' +
+            completed.map(project => card(project,false)).join('') + '</details>' : '') +
+          '<p data-work-no-match role="status" hidden>검색어에 맞는 작업이 없어요.</p>';
       }
-      return '<div class="workshop-home">' + hero + workshopTabs(mode) + panel + '</div>';
+      return '<div class="workshop-home">' + workshopTabs(mode) + '<div class="myon-library-home workshop-library-layout">' +
+        hero + '<div class="files-body"><div class="files-results">' + panel + '</div>' + aside + '</div></div></div>';
+    }
+
+    function bindWorkshopFind(page) {
+      const field = page.querySelector('#workshop-find');
+      if (!field) return;
+      const active = page.querySelector('[data-work-active]');
+      const done = page.querySelector('[data-work-done]');
+      const rows = [...page.querySelectorAll('[data-work-words]')];
+      const noMatch = page.querySelector('[data-work-no-match]');
+      let previouslyOpen = false, searching = false;
+      field.addEventListener('input', () => {
+        const q = field.value.trim().normalize('NFKC').toLocaleLowerCase('ko');
+        if (q && !searching) previouslyOpen = Boolean(done?.open);
+        const terms = q.split(/\s+/u).filter(Boolean);
+        for (const row of rows) row.hidden = !terms.every(term => row.dataset.workWords.includes(term));
+        const visible = section => rows.some(row => !row.hidden && section.contains(row));
+        active.hidden = Boolean(q) && !visible(active);
+        if (done) {
+          done.hidden = Boolean(q) && !visible(done);
+          done.open = q ? !done.hidden : previouslyOpen;
+        }
+        noMatch.hidden = !q || rows.some(row => !row.hidden);
+        active.querySelector('.workshop-section-head span').textContent = rows.filter(row => !row.hidden && active.contains(row)).length + '건';
+        searching = Boolean(q);
+      });
     }
 
     const css = `
-      .workshop-home{max-width:1180px;margin-inline:auto}
-      .workshop-home-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,28%);gap:16px;align-items:start}
-      .workshop-home .workshop-home-list,.workshop-home .workshop-home-files{margin:0;padding:16px;background:#fffdf7;border:1px solid #ded8c8;border-radius:16px}
-      .workshop-home-list>section:last-child{margin-bottom:0}
-      .workshop-home-files details{margin:0;padding:0;border:0}
-      @media(max-width:767px){.workshop-home-columns{grid-template-columns:minmax(0,1fr)}}
-      .workshop.notebook .workshop-home-cover{min-height:216px;padding:28px clamp(18px,4vw,46px);
-        border-radius:18px;background:linear-gradient(90deg,#f7f4e9 39%,#f7f4e9eb 57%,#f7f4e900 82%),var(--notebook-cover-art) right 52%/auto 158% no-repeat,#f7f4e9}
-      .workshop.notebook .workshop-home-cover .heading{gap:14px}
-      .workshop-home-cover .btn{min-height:42px;padding-inline:20px}
-      .workshop.notebook .workshop-home .notebook-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0 20px;border-bottom:1px solid #d9dfd5}
-      .workspace .workshop-home .notebook-tabs a{background:transparent;border:0;border-radius:0;padding:8px 12px;font-size:.95rem}
-      .workspace .workshop-home .notebook-tabs a[aria-current=page]{background:transparent;border-bottom:3px solid #315e49}
-      .workshop-home section{margin-bottom:18px}
-      .workshop-home h2{font-size:1.1rem;margin:0 0 9px}
-      .workshop-home .workshop-project{display:flex;align-items:center;justify-content:space-between;gap:14px;
-        background:#fffdf8;border:1px solid #dedfd4;border-radius:12px;padding:14px 18px;color:#233b2f;text-decoration:none;margin-bottom:6px}
-      .workshop-home .workshop-project.featured{background:#edf3e9;border-color:#c5d4c4;padding:clamp(17px,3vw,30px)}
-      .workshop-project strong,.workshop-project small{display:block;overflow-wrap:anywhere}
-      .workshop-project.featured strong{font-size:clamp(1.13rem,2vw,1.48rem);line-height:1.4}
-      .workshop-project small{margin-top:5px}
-      .workshop-project .open-project{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:#315e49;font-weight:700}
-      .workshop-project:hover,.workshop-project:focus-visible{outline:2px solid #416c56;outline-offset:1px}
-      @media(max-width:480px){.workshop.notebook .workshop-home-cover{min-height:150px;padding:18px;background-size:auto,auto 145%}
-        .workshop-home .featured{flex-direction:column;align-items:flex-start;gap:10px}}
+      .workshop .workshop-home{width:100%;min-width:0}
+      .workshop.notebook .workshop-home>.notebook-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 20px;padding:0;border:0;border-bottom:1px solid #dbe1d5}
+      .workspace .workshop-home>.notebook-tabs a{min-height:46px;border:0;border-radius:0;background:#fffcf5;color:#3e5648}
+      .workspace .workshop-home>.notebook-tabs a[aria-current=page]{background:#e8eee2;border-bottom:2px solid #315e49}
+      .workshop-library-layout{width:100%;max-width:1180px;margin-inline:auto}
+      .workshop-library-layout .file-toolbar,.workshop-library-layout .searchbox{width:100%}
+      .workshop-library-layout .file-toolbar{display:flex}
+      .workshop-library-layout .files-results h2{font-size:1.03rem;margin:0}
+      .workshop-section-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e3dfd1;margin:0 0 14px}
+      .workshop-section-head h2{padding:10px 9px;background:#eaf0e6;color:#285844;border-bottom:3px solid #285844;border-radius:8px 8px 0 0}
+      .workshop-section-head>span,.workshop-project small{font-size:.86rem;color:#4d6256}
+      .workshop-library-layout .workshop-project{display:grid;grid-template-columns:45px minmax(0,1fr) auto;align-items:center;gap:12px;padding:16px;border:1px solid #ded8c8;border-radius:12px;background:#f8f5eb;text-decoration:none;color:#243d32}
+      .workshop-library-layout .workshop-project+.workshop-project{margin-top:7px}
+      .workshop-library-layout .workshop-project:hover{border-color:#9eae9c}
+      .workshop-project .files-empty-icon{grid-row:auto}
+      .workshop-project-text{display:grid;gap:4px;overflow-wrap:anywhere}
+      .workshop-project-text strong{font-size:1.08rem;line-height:1.4}
+      .workshop-project .open-project{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:.9rem;color:#315e49}
+      .workshop-library-layout .files-link-arrow svg,.workshop-project .open-project svg{width:15px;height:15px}
+      .workshop-library-layout [hidden]{display:none!important}
+      .workshop-library-layout [data-work-done] summary{cursor:pointer;padding:12px 0;color:#395549;font-weight:700}
+      .workshop-library-layout .files-tools .btn{border:0;background:transparent;min-height:44px}
+      .workshop-library-layout .files-results>h2{margin-bottom:14px}
+      @media(max-width:740px){.workshop.notebook .workshop-home>.notebook-tabs{margin-bottom:8px}
+        .workshop-library-layout .workshop-project{grid-template-columns:36px minmax(0,1fr);padding:12px;gap:7px 10px}
+        .workshop-project .files-empty-icon{width:36px;height:36px}.workshop-project .open-project{grid-column:2}}
     `;
-    return (html.slice(0, start) + workshopIndex.toString() + '\n\n' + html.slice(end))
+    return (html.slice(0, start) + bindWorkshopFind.toString() + '\n' + workshopIndex.toString() + '\n\n' + html.slice(end))
+      .replace("    if (data && (mode==='made'", "    if (!id) bindWorkshopFind(page);\n    if (data && (mode==='made'")
       .replace(tabs, "[['','내 작업'],['memos','빠른 메모'],['made','작업 결과물']]")
       .replace('</head>', '<style>' + css + '</style></head>');
   }
