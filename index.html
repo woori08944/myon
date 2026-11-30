@@ -129,7 +129,9 @@ button:disabled { opacity: .65; cursor: wait; }
         panel = '<section class="notebook-block"><h2>작업 결과물</h2>' +
           (groups || empty('작업에 붙인 파일·링크·노래가 아직 없어요.')) + '</section>';
       } else {
-        const [latest, ...others] = ordered;
+        const ongoing = ordered.filter(p => !p.completedAt);
+        const [latest, ...others] = ongoing;
+        const completed = ordered.filter(p => p.completedAt);
         const card = (project, featured) => {
           const title = project.title.trim();
           const next = (project.nextStep || '').trim();
@@ -143,14 +145,14 @@ button:disabled { opacity: .65; cursor: wait; }
             '</div><span class="open-project">' + (featured ? '이어서 열기 ' : '') + icon('arrow') + '</span></a>';
         };
         const resume = '<section><h2>이어서 할 작업</h2>' +
-          (latest ? card(latest, true) : empty('새 작업을 눌러 첫 작업의 이름을 적어 보세요.')) + '</section>';
+          (latest ? card(latest, true) : empty(completed.length ? '진행 중인 작업이 없어요.' : '새 작업을 눌러 첫 작업의 이름을 적어 보세요.')) + '</section>';
         const rest = others.length ? '<section><h2>다른 작업</h2>' +
           others.map(project => card(project, false)).join('') + '</section>' : '';
         const files = '<details class="notebook-footer"><summary>파일과 Drive</summary><div class="workshop-actions">' +
           workshopButton('파일로 새 작업 시작','file-start') +
           (myonLocal ? '' : workshopButton('Drive 기존 파일 연결','drive-existing')) + '</div></details>';
         panel = '<div class="workshop-home-columns"><section class="notebook-block workshop-home-list">' +
-          resume + rest + '</section><aside class="notebook-block workshop-home-files" aria-label="파일과 Drive">' +
+          resume + rest + (completed.length ? '<details class="notebook-footer"><summary>완료한 작업 · '+completed.length+'</summary>'+completed.map(p => card(p,false)).join('')+'</details>' : '') + '</section><aside class="notebook-block workshop-home-files" aria-label="파일과 Drive">' +
           files + '</aside></div>';
       }
       return '<div class="workshop-home">' + hero + workshopTabs(mode) + panel + '</div>';
@@ -186,6 +188,168 @@ button:disabled { opacity: .65; cursor: wait; }
     return (html.slice(0, start) + workshopIndex.toString() + '\n\n' + html.slice(end))
       .replace(tabs, "[['','내 작업'],['memos','빠른 메모'],['made','작업 결과물']]")
       .replace('</head>', '<style>' + css + '</style></head>');
+  }
+
+  function attachWorkshopLibrary(html) {
+    // These functions run in the signed release's application or book-editor scope.
+    function libraryChapterRows() {
+      const owner = myonState.owner || (myonLocal ? 'preview' : '');
+      if (!owner) return [];
+      let books;
+      try { books = JSON.parse(localStorage.getItem('myon.library.v1.' + owner))?.items; }
+      catch { return []; }
+      return (Array.isArray(books) ? books : []).flatMap(book =>
+        (book.chapters || []).flatMap((part, index) => {
+          if (!part.updated && !filters.files.q.trim()) return [];
+          const key = part.chapterId || 'legacy-' + index;
+          const href = routeUrl('book-library', book.id, key);
+          return [{title:part.title, source:book.title, folder:'마이온 도서관', topic:book.category,
+            kind:'문서', symbol:'readingBook', date:(part.updated || '').slice(0,10), updated:part.updated || '',
+            target:'book:' + href, href, search:[part.text], bookChapter:true}];
+        }));
+    }
+
+    function workshopFinishPanel(project) {
+      if (!project.completedAt) return workshopButton('작업 완료','finish-work');
+      return '<section class="notebook-entry" aria-label="완료한 작업"><h3>완료한 작업</h3>' +
+        '<p>이 작업에서 남기고 싶은 것을 도서관에 담을까요?</p><div class="workshop-actions">' +
+        '<a class="btn primary" href="' + routeUrl('book-library',project.id,'from-workshop') + '">도서관에 담기</a>' +
+        '<a class="btn subtle" href="' + workshopRoute() + '">나중에</a></div></section>';
+    }
+
+    async function receiveWorkshop(projectId) {
+      let project;
+      try { project = await workshopQuery('one',projectId); }
+      catch { if (host.isConnected) toast('작업 기록을 불러오지 못했어요.'); return; }
+      if (!host.isConnected || route().id !== projectId || route().mode !== 'from-workshop') return;
+      if (!project?.completedAt) { toast('완료한 작업을 다시 열어 주세요.'); return; }
+
+      const books = state.items.filter(book => book.kind === 'write');
+      const context = [project.title,project.topic].join(' ');
+      const subject = /교안|수업|강의|실습/.test(context) ? '강의자료' :
+        /예배|묵상|말씀/.test(context) ? '신앙' : '이야기·삶';
+      const existing = books.find(book => book.chapters.some(part => part.workshopId === project.id));
+      const suggested = existing || books.find(book => book.category === subject);
+      const bookOptions = books.map(book => library144Option(book.id,book.title,book === suggested)).join('');
+      const notes = project.notes.map(note => [note.title,note.body].filter(Boolean).join('\n'));
+      const manuscript = [workshopOrigin(project)?.body,project.description,...notes].filter(Boolean).join('\n\n');
+      modal('도서관에 담기','<form id="work-to-book"><label>담을 곳<select name="destination">' +
+        bookOptions + '<option value=":new">새 책 만들기</option><option value=":source">자료로 담기</option></select></label>' +
+        '<label id="new-book-name" hidden>새 책 제목<input name="bookTitle" maxlength="75"></label>' +
+        '<label>남길 제목<input name="title" maxlength="80" required value="' + escape(project.title.slice(0,80)) + '"></label>' +
+        '<label>남길 본문<textarea name="text" rows="6">' + escape(manuscript) + '</textarea></label>' +
+        '<p class="subtle">첨부파일과 링크는 원래 작업에서 열 수 있어요. 도서관은 이 브라우저에 저장돼요.</p>' +
+        '<p class="field-error" role="alert" hidden></p><div class="actions"><button class="button primary" type="submit">한 장으로 담기</button>' +
+        '<a class="button muted" href="' + workshopRoute(project.id) + '">원래 작업으로</a></div></form>');
+      const form = $('#work-to-book');
+      const fields = form.elements;
+      const save = form.querySelector('[type=submit]');
+      let draftTitle = project.title.slice(0,80);
+      let draftText = manuscript;
+      function adjust() {
+        if (!fields.title.readOnly && fields.destination.dataset.ready) {
+          draftTitle = fields.title.value;
+          draftText = fields.text.value;
+        }
+        fields.destination.dataset.ready = '1';
+        const dest = fields.destination.value;
+        const isNew = dest === ':new';
+        $('#new-book-name').hidden = !isNew;
+        fields.bookTitle.required = isNew;
+        const book = state.items.find(item => dest === ':source' ? item.kind === 'source' && item.chapters.some(c => c.workshopId === project.id) : item.id === dest);
+        const held = book?.chapters.find(c => c.workshopId === project.id);
+        save.textContent = held ? '이미 담은 글 열기' : dest === ':source' ? '자료로 담기' : '한 장으로 담기';
+        fields.title.readOnly = fields.text.readOnly = Boolean(held);
+        fields.title.value = held?.title ?? draftTitle;
+        fields.text.value = held?.text ?? draftText;
+      }
+      fields.destination.addEventListener('change',adjust);
+      adjust();
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (save.disabled) return;
+        const destination = fields.destination.value;
+        const title = fields.title.value.trim();
+        if (!title || (destination === ':new' && !fields.bookTitle.value.trim())) {
+          showFormError(form,'제목을 적어 주세요.'); return;
+        }
+        function saveChapter() {
+          const latest = JSON.parse(localStorage.getItem(storeKey));
+          const next = structuredClone(latest || state);
+          const source = destination === ':source';
+          let book = next.items.find(item => source ? item.kind === 'source' && item.chapters.some(c => c.workshopId === project.id) : item.id === destination);
+          if (!book) {
+            if (!source && destination !== ':new') throw Error('책이 변경됐어요. 담을 책을 다시 선택해 주세요.');
+            book = {id:newId(),kind:source?'source':'write',title:source?title:fields.bookTitle.value.trim(),
+              category:subject,format:source?'':'자유 원고',link:'',chapters:[]};
+            next.items.unshift(book);
+          }
+          let part = book.chapters.find(c => c.workshopId === project.id);
+          if (!part) {
+            part = {...chapter(title,fields.text.value),chapterId:newId(),workshopId:project.id,updated:new Date().toISOString()};
+            book.chapters.push(part);
+          }
+          next.lastBook = book.id;
+          next.progress[book.id] = book.chapters.indexOf(part);
+          localStorage.setItem(storeKey,JSON.stringify(next));
+          state = next;
+          location.hash = routeUrl('book-library',book.id,part.chapterId);
+        }
+        save.disabled = true;
+        try {
+          if (navigator.locks) await navigator.locks.request(storeKey,saveChapter);
+          else saveChapter();
+        } catch (error) {
+          showFormError(form,error.name === 'QuotaExceededError' ? '이 기기의 저장 공간이 부족해요.' : error.message);
+        } finally { save.disabled = false; }
+      };
+    }
+
+    function followBookRoute() {
+      const {id,mode} = route();
+      if (!id || !mode) return;
+      if (mode === 'from-workshop') { void receiveWorkshop(id); return; }
+      const item = state.items.find(book => book.id === id);
+      const index = item?.chapters.findIndex((c,i) => (c.chapterId || 'legacy-' + i) === mode) ?? -1;
+      if (index < 0) { toast('이 기기에서 해당 장을 찾을 수 없어요.'); return; }
+      current = item;
+      selectedChapter = index;
+      draftMode = false;
+      renderBook();
+    }
+
+    const patches = [
+      ['function workshopDetail(project,projects) {', workshopFinishPanel + '\nfunction workshopDetail(project,projects) {'],
+      
+      ["workshopButton('＋ 이어 쓰기','add-notes')+'</div>'+",
+       "workshopButton('＋ 이어 쓰기','add-notes')+(!project.completedAt?workshopFinishPanel(project):'')+'</div>'+(project.completedAt?workshopFinishPanel(project):'')+"],
+      ["else if (action==='edit') workshopEditProject(data);",
+       "else if (action==='finish-work') { button.disabled=true; try { await workshopChange(id,p=>{p.completedAt ||= new Date().toISOString();}); if(page.isConnected) render(); } finally {button.disabled=false;} }\n        else if (action==='edit') workshopEditProject(data);"],
+      ['function library144Items(workRows=[]) {', libraryChapterRows + '\nfunction library144Items(workRows=[]) {'],
+      ['return dateList([...registered,...workRows.map', 'return dateList([...registered,...libraryChapterRows(),...workRows.map'],
+      ['const pinned=library144IsPinned(row.target);', `if (row.bookChapter) return '<li><a href="'+escape(row.href)+'"><span class="library143-icon">'+icon(row.symbol)+'</span><span class="library143-row-text"><strong>'+escape(row.title)+'</strong><small>도서관 · '+escape(row.source)+'</small></span>'+icon('arrow')+'</a></li>';\n  const pinned=library144IsPinned(row.target);`],
+      ["host.dataset.owner!==owner)", "host.dataset.owner!==owner || host.dataset.bookRoute!==location.hash)"],
+      ["host.dataset.owner=owner;\n    replaceContent146", "host.dataset.owner=owner;\n    host.dataset.bookRoute=location.hash;\n    replaceContent146"],
+      ["function persist() {\n  try { localStorage.setItem(storeKey,JSON.stringify(state)); }",
+       "function persist() {\n  try { for(const b of state.items) b.chapters.forEach((c,i)=>{c.chapterId ||= newId();}); localStorage.setItem(storeKey,JSON.stringify(state)); }"],
+      ["if (title) scene.title = title;","scene.updated = new Date().toISOString();\n      if (title) scene.title = title;"],
+      ["if (!isBook) existing.chapters[selectedChapter].text = memo;", "if (!isBook) { const part=existing.chapters[selectedChapter]; part.text=memo; if (part.workshopId) part.title=title; part.updated=new Date().toISOString(); }"],
+      ["const chapterForm=$('#chapter-form',body);", `if (scene.workshopId) {
+        const search=document.createElement('a');search.className='button muted';search.href=routeUrl('files');
+        search.textContent='자료실에서 찾기';body.querySelector('.book-toolbar').prepend(search);
+        const link=document.createElement('a');link.className='button muted';
+        link.href=workshopRoute(scene.workshopId);link.textContent='원래 기록 보기';
+        body.querySelector('.book-toolbar').prepend(link);
+      }
+      const chapterForm=$('#chapter-form',body);`],
+      ["render();\n\n}\n\ninstallMyonTour();", receiveWorkshop + '\n' + followBookRoute + "\nfor (const b of state.items) b.chapters.forEach((c,i)=>{c.chapterId ||= 'legacy-'+i;});" + '\nrender();\nfollowBookRoute();\n\n}\n\ninstallMyonTour();']
+    ];
+    let result = html;
+    for (const [from,to] of patches) {
+      if (result.split(from).length !== 2) throw Error('작업노트 TEST 원본 버전을 확인해 주세요.');
+      result = result.replace(from,() => to);
+    }
+    return result;
   }
 
   function allowLibraryPdf(html) {
@@ -383,7 +547,7 @@ button:disabled { opacity: .65; cursor: wait; }
     window.myonLoadFont = (key,token) => Object.hasOwn(fontReleases,key)
       ? readReleaseBytes(fontReleases[key],token) : Promise.reject(new Error('등록된 글꼴을 확인해 주세요.'));
     document.open();
-    document.write(allowLibraryPdf(attachWorkshopHome(attachDocumentTools(trustedHtml))));
+    document.write(allowLibraryPdf(attachWorkshopLibrary(attachWorkshopHome(attachDocumentTools(trustedHtml)))));
     const entrance = document.getElementById('myone-entrance');
     const card = entrance?.querySelector('.myone-entrance-card');
     if (card && !entrance.hidden) {
