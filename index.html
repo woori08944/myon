@@ -107,7 +107,7 @@ button:disabled { opacity: .65; cursor: wait; }
     return html.replace(/(<meta[^>]*http-equiv="Content-Security-Policy"[^>]*content=")([^"]+)(?=")/i,
       (_whole, prefix, policy) => {
         const preview = location.origin + '/myon-preview/';
-        const share = ['/myon-share-library.js','/myon-library-content.js','/myon-share-files','/myon-pending-share/']
+        const share = ['/myon-share-library.js','/myon-library-content.js','/myon-library-content-design.js','/myon-share-files','/myon-pending-share/']
           .map(path => location.origin + path).join(' ');
         return prefix + policy.replace(/(script-src [^;]+)/i, '$1 ' + preview)
           .replace(/(connect-src [^;]+)/i, '$1 ' + share);
@@ -123,7 +123,8 @@ button:disabled { opacity: .65; cursor: wait; }
   }
   async function installLibraryShare() {
     const scripts = await Promise.allSettled([
-      readLibraryScript('/myon-library-content.js','6e100ad46339e9ee318b2a86acd1ed892eb90be19f8384de7525b7a45cb36740'),
+      readLibraryScript('/myon-library-content-design.js','6ca6ed7e9aa6d4684475d507e8000dfe4ac3d1b22c9835dd7e0efee9d9b953cd')
+        .catch(() => '').then(result => result || readLibraryScript('/myon-library-content.js','6e100ad46339e9ee318b2a86acd1ed892eb90be19f8384de7525b7a45cb36740')),
       readLibraryScript('/myon-share-library.js','319070b34630b711aa1ec5e3b5c6dcb9eaafcdad58a21779efe6c3ee111228ca')
     ]);
     for (const result of scripts) {
