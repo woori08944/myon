@@ -103,6 +103,80 @@ button:disabled { opacity: .65; cursor: wait; }
       return html;
     }
   }
+  function attachWorkshopHome(html) {
+    const start = html.indexOf('function workshopIndex(projects,mode=');
+    const end = html.indexOf('function workshopResults(', start);
+    const tabs = "[['','내 작업'],['memos','메모함'],['made','만든 것']]";
+    if (start < 0 || end < 0 || !html.includes(tabs)) return html;
+
+    // These render functions run in the signed app, alongside its existing routes and actions.
+    function workshopIndex(projects, mode = '') {
+      const ordered = workshopOrder(projects);
+      const hero = '<header class="notebook-cover workshop-home-cover">' +
+        heading(workNotebookTitle, '', workshopButton('새 작업', 'new', 'primary')) + '</header>';
+      let panel;
+      if (mode === 'memos') {
+        panel = workshopMemoCards(ordered);
+      } else if (mode === 'made') {
+        const groups = ordered.map(project => {
+          const items = workshopAssets(project).map(asset =>
+            '<a class="workshop-card" href="' + asset.href + '"><span class="workshop-row-mark">' +
+            icon(asset.symbol) + '</span><strong>' + escape(asset.title) +
+            '</strong><small>' + escape(asset.meta) + '</small>' + icon('arrow') + '</a>');
+          return items.length ? '<section class="notebook-group"><h3>' + escape(project.title) +
+            '</h3><div class="workshop-grid">' + items.join('') + '</div></section>' : '';
+        }).join('');
+        panel = '<section class="notebook-block"><h2>작업 결과물</h2>' +
+          (groups || empty('작업에 붙인 파일·링크·노래가 아직 없어요.')) + '</section>';
+      } else {
+        const [latest, ...others] = ordered;
+        const card = (project, featured) => {
+          const title = project.title.trim();
+          const next = (project.nextStep || '').trim();
+          return '<a class="workshop-project' + (featured ? ' featured' : '') +
+            '" href="' + workshopRoute(project.id) + '"><div><strong>' + escape(title) +
+            '</strong>' + (next && next !== title ? '<small>다음 할 일 · ' + escape(next) + '</small>' : '') +
+            '</div><span class="open-project">' + (featured ? '작업 열기 ' : '') + icon('arrow') + '</span></a>';
+        };
+        const resume = latest ? '<section><h2>이어서 할 작업</h2>' + card(latest, true) + '</section>' :
+          empty('새 작업을 눌러 첫 작업의 이름을 적어 보세요.');
+        const rest = others.length ? '<section><h2>다른 작업</h2>' +
+          others.map(project => card(project, false)).join('') + '</section>' : '';
+        const files = '<details class="notebook-footer"><summary>파일과 Drive</summary><div class="workshop-actions">' +
+          workshopButton('파일로 새 작업 시작','file-start') +
+          (myonLocal ? '' : workshopButton('Drive 기존 파일 연결','drive-existing')) + '</div></details>';
+        panel = resume + rest + files;
+      }
+      return '<div class="workshop-home">' + hero + workshopTabs(mode) + panel + '</div>';
+    }
+
+    const css = `
+      .workshop-home{max-width:1060px;margin-inline:auto}
+      .workshop.notebook .workshop-home-cover{min-height:144px;padding:20px clamp(18px,4vw,46px);
+        border-radius:18px;background:linear-gradient(90deg,#f7f4e9 34%,#f7f4e9eb 54%,#f7f4e900 86%),var(--notebook-cover-art) right 52%/auto 230% no-repeat,#f7f4e9}
+      .workshop.notebook .workshop-home-cover .heading{gap:14px}
+      .workshop-home-cover .btn{min-height:42px;padding-inline:20px}
+      .workshop.notebook .workshop-home .notebook-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0 20px;border-bottom:1px solid #d9dfd5}
+      .workspace .workshop-home .notebook-tabs a{background:transparent;border:0;border-radius:0;padding:8px 12px;font-size:.95rem}
+      .workspace .workshop-home .notebook-tabs a[aria-current=page]{background:transparent;border-bottom:3px solid #315e49}
+      .workshop-home section{margin-bottom:18px}
+      .workshop-home h2{font-size:1.1rem;margin:0 0 9px}
+      .workshop-home .workshop-project{display:flex;align-items:center;justify-content:space-between;gap:14px;
+        background:#fffdf8;border:1px solid #dedfd4;border-radius:12px;padding:14px 18px;color:#233b2f;text-decoration:none;margin-bottom:6px}
+      .workshop-home .workshop-project.featured{background:#edf3e9;border-color:#c5d4c4;padding:clamp(17px,3vw,30px)}
+      .workshop-project strong,.workshop-project small{display:block;overflow-wrap:anywhere}
+      .workshop-project.featured strong{font-size:clamp(1.13rem,2vw,1.48rem);line-height:1.4}
+      .workshop-project small{margin-top:5px}
+      .workshop-project .open-project{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:#315e49;font-weight:700}
+      .workshop-project:hover,.workshop-project:focus-visible{outline:2px solid #416c56;outline-offset:1px}
+      @media(max-width:480px){.workshop.notebook .workshop-home-cover{min-height:132px}
+        .workshop-home .featured{flex-direction:column;align-items:flex-start;gap:10px}}
+    `;
+    return (html.slice(0, start) + workshopIndex.toString() + '\n\n' + html.slice(end))
+      .replace(tabs, "[['','내 작업'],['memos','빠른 메모'],['made','작업 결과물']]")
+      .replace('</head>', '<style>' + css + '</style></head>');
+  }
+
   function allowLibraryPdf(html) {
     return html.replace(/(<meta[^>]*http-equiv="Content-Security-Policy"[^>]*content=")([^"]+)(?=")/i,
       (_whole, prefix, policy) => {
@@ -298,7 +372,7 @@ button:disabled { opacity: .65; cursor: wait; }
     window.myonLoadFont = (key,token) => Object.hasOwn(fontReleases,key)
       ? readReleaseBytes(fontReleases[key],token) : Promise.reject(new Error('등록된 글꼴을 확인해 주세요.'));
     document.open();
-    document.write(allowLibraryPdf(attachDocumentTools(trustedHtml)));
+    document.write(allowLibraryPdf(attachWorkshopHome(attachDocumentTools(trustedHtml))));
     const entrance = document.getElementById('myone-entrance');
     const card = entrance?.querySelector('.myone-entrance-card');
     if (card && !entrance.hidden) {
