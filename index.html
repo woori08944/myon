@@ -133,27 +133,38 @@ button:disabled { opacity: .65; cursor: wait; }
         const card = (project, featured) => {
           const title = project.title.trim();
           const next = (project.nextStep || '').trim();
+          const remembered = featured ? workshopSnippet(
+            project.notes?.at(-1)?.body || workshopOrigin(project)?.body || project.description, 90
+          ).trim() : '';
+          const last = remembered && remembered !== title && remembered !== next ? remembered : '';
           return '<a class="workshop-project' + (featured ? ' featured' : '') +
             '" href="' + workshopRoute(project.id) + '"><div><strong>' + escape(title) +
-            '</strong>' + (next && next !== title ? '<small>다음 할 일 · ' + escape(next) + '</small>' : '') +
-            '</div><span class="open-project">' + (featured ? '작업 열기 ' : '') + icon('arrow') + '</span></a>';
+            '</strong>' + (last ? '<small>마지막 기록 · ' + escape(last) + '</small>' : '') + (next && next !== title ? '<small>다음 할 일 · ' + escape(next) + '</small>' : '') +
+            '</div><span class="open-project">' + (featured ? '이어서 열기 ' : '') + icon('arrow') + '</span></a>';
         };
-        const resume = latest ? '<section><h2>이어서 할 작업</h2>' + card(latest, true) + '</section>' :
-          empty('새 작업을 눌러 첫 작업의 이름을 적어 보세요.');
+        const resume = '<section><h2>이어서 할 작업</h2>' +
+          (latest ? card(latest, true) : empty('새 작업을 눌러 첫 작업의 이름을 적어 보세요.')) + '</section>';
         const rest = others.length ? '<section><h2>다른 작업</h2>' +
           others.map(project => card(project, false)).join('') + '</section>' : '';
         const files = '<details class="notebook-footer"><summary>파일과 Drive</summary><div class="workshop-actions">' +
           workshopButton('파일로 새 작업 시작','file-start') +
           (myonLocal ? '' : workshopButton('Drive 기존 파일 연결','drive-existing')) + '</div></details>';
-        panel = resume + rest + files;
+        panel = '<div class="workshop-home-columns"><section class="notebook-block workshop-home-list">' +
+          resume + rest + '</section><aside class="notebook-block workshop-home-files" aria-label="파일과 Drive">' +
+          files + '</aside></div>';
       }
       return '<div class="workshop-home">' + hero + workshopTabs(mode) + panel + '</div>';
     }
 
     const css = `
-      .workshop-home{max-width:1060px;margin-inline:auto}
-      .workshop.notebook .workshop-home-cover{min-height:144px;padding:20px clamp(18px,4vw,46px);
-        border-radius:18px;background:linear-gradient(90deg,#f7f4e9 34%,#f7f4e9eb 54%,#f7f4e900 86%),var(--notebook-cover-art) right 52%/auto 230% no-repeat,#f7f4e9}
+      .workshop-home{max-width:1180px;margin-inline:auto}
+      .workshop-home-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,28%);gap:16px;align-items:start}
+      .workshop-home .workshop-home-list,.workshop-home .workshop-home-files{margin:0;padding:16px;background:#fffdf7;border:1px solid #ded8c8;border-radius:16px}
+      .workshop-home-list>section:last-child{margin-bottom:0}
+      .workshop-home-files details{margin:0;padding:0;border:0}
+      @media(max-width:767px){.workshop-home-columns{grid-template-columns:minmax(0,1fr)}}
+      .workshop.notebook .workshop-home-cover{min-height:216px;padding:28px clamp(18px,4vw,46px);
+        border-radius:18px;background:linear-gradient(90deg,#f7f4e9 39%,#f7f4e9eb 57%,#f7f4e900 82%),var(--notebook-cover-art) right 52%/auto 158% no-repeat,#f7f4e9}
       .workshop.notebook .workshop-home-cover .heading{gap:14px}
       .workshop-home-cover .btn{min-height:42px;padding-inline:20px}
       .workshop.notebook .workshop-home .notebook-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0 20px;border-bottom:1px solid #d9dfd5}
@@ -169,7 +180,7 @@ button:disabled { opacity: .65; cursor: wait; }
       .workshop-project small{margin-top:5px}
       .workshop-project .open-project{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:#315e49;font-weight:700}
       .workshop-project:hover,.workshop-project:focus-visible{outline:2px solid #416c56;outline-offset:1px}
-      @media(max-width:480px){.workshop.notebook .workshop-home-cover{min-height:132px}
+      @media(max-width:480px){.workshop.notebook .workshop-home-cover{min-height:150px;padding:18px;background-size:auto,auto 145%}
         .workshop-home .featured{flex-direction:column;align-items:flex-start;gap:10px}}
     `;
     return (html.slice(0, start) + workshopIndex.toString() + '\n\n' + html.slice(end))
