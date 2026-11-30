@@ -56,6 +56,7 @@ button:disabled { opacity: .65; cursor: wait; }
   const base = 'https://rwzktbohidfjhmykqjjq.supabase.co';
   const callback = 'https://myon.wdwave.kr/';
   const release = {"digest":"4d8df855cc99d1cbfa881f24e56084e16077cd369c043bb82e9cbd8023bd0452","gzip":"a1f1c816dbe86e0a213a93a97efe17ba0d1676f384eca5ead1b628e1e06c452b","size":4212902,"compressed":2518517,"parts":28};
+  const documentAssetsRelease = {"digest":"d68a0492502d6fc5eb15ce1006f5a84e405905870ec165f9b4b9ab4181fd77e4","gzip":"e2b3c2eddf00b922a2b17acfa5cd5288e1c90c5127b0270ab2a0ebb571b5979d","size":13278876,"compressed":7195414,"parts":80};
   const fontReleases = {"reading":{"digest":"72e5c8e133f1c788f8b6b9502fe26e9dff59b4eed6b85d98f353643c525040cb","gzip":"2dcb304a21c4af6c8060d5813bc5af3660efcd01dbd1dcd83565d04ee7e32361","size":279428,"compressed":279484,"parts":4},"serif":{"digest":"7b9bd7eba8d4b0c36e29cc531052a06874ec99589d94c5404336480d67565120","gzip":"871c06d7371c33bf97651719f18a1c97ee813dbfa428eaef9e72de0515c284e7","size":285752,"compressed":285827,"parts":4}};
   const bibleRelease = {"digest":"8e9520a3408407db3a296c834faa42c0c5d492fcf0006bfa18700d909f9feb46","gzip":"ee168af0b41f49fc01ff2493ae867dcf48bf8a5763bfcac3235fe696ac5f2b7c","size":4500716,"compressed":1238707,"parts":14};
   const apiKey = 'sb_publishable_ahMFRBwmwVpKV6QqivsU7A_tu-Kw9bC';
@@ -79,6 +80,29 @@ button:disabled { opacity: .65; cursor: wait; }
     signIn.disabled = false;
     signOut.hidden = true;
   };
+  function attachDocumentTools(html) {
+    const replaceOnce = (text, before, after) => {
+      const at = text.indexOf(before);
+      if (at < 0 || text.indexOf(before, at + before.length) >= 0) throw new Error('도서관 편집기 연결 위치를 확인하지 못했어요.');
+      return text.slice(0, at) + after + text.slice(at + before.length);
+    };
+    try {
+      const start = html.indexOf('function openMyonBookLibrary(');
+      const end = html.indexOf('\ninstallMyonTour();', start);
+      if (start < 0 || end < 0) throw new Error('도서관을 찾지 못했어요.');
+      let library = html.slice(start, end);
+      const original = new RegExp("(  libraryRoot\\.innerHTML = )(\"[^\\n]*\");").exec(library)?.[2];
+      if (!original) throw new Error('도서관 화면을 찾지 못했어요.');
+      const view = replaceOnce(JSON.parse(original), "        <button class=\"button\" type=\"button\" id=\"add-source\">책·자료 담기</button>", "        <button class=\"button\" type=\"button\" id=\"add-source\">책·자료 담기</button>\n        <button class=\"button\" type=\"button\" id=\"polish-document\">문서 꾸미기</button>") + "\n<style>\n#document-tool-dialog{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 26px);max-height:none;padding:0}\n#document-tool-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}\n.document-tool-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--paper)}\n.document-tool-top strong{font:700 14px Georgia,serif;letter-spacing:.11em}\n#document-tool-frame{min-height:0;background:var(--canvas)}\n#document-tool-frame iframe{display:block;width:100%;height:100%;border:0}\n#document-tool-status{position:absolute;margin:18px 14px;pointer-events:none}\n@media(max-width:680px){#document-tool-dialog{width:100%;height:100dvh;max-width:none;margin:0;border:0;border-radius:0}.document-tool-top{padding-top:max(7px,env(safe-area-inset-top))}}\n</style>\n<dialog id=\"document-tool-dialog\" aria-label=\"문서 꾸미기\">\n  <header class=\"document-tool-top\"><strong aria-hidden=\"true\">MY ONE</strong><button class=\"button\" type=\"button\" id=\"document-tool-close\">도서관으로</button></header>\n  <p id=\"document-tool-status\" role=\"status\" hidden></p><div id=\"document-tool-frame\"></div>\n</dialog>";
+      library = replaceOnce(library, original, JSON.stringify(view));
+      for (const [before, after] of [["$('#add-source').addEventListener('click',()=>showItemForm('source'));","$('#add-source').addEventListener('click',()=>showItemForm('source'));\nconst openDocumentTools=wireMyonDocumentTools(libraryRoot);\n$('#polish-document').addEventListener('click',()=>openDocumentTools());"],["(worship?tile('image-share','▧','순서지 이미지'):'')+tile('print-chapter','▱','인쇄·PDF 저장')+'</div>'+","(worship?tile('image-share','▧','순서지 이미지'):'')+tile('print-chapter','▱','인쇄·PDF 저장')+\n    tile('polish-chapter','▤','문서 꾸미기')+'</div>'+"],["  $('#image-share')?.addEventListener('click',()=>saveShareImage(scene.title,summary,status));","  $('#image-share')?.addEventListener('click',()=>saveShareImage(scene.title,summary,status));\n  $('#polish-chapter').addEventListener('click',()=>openDocumentTools({\n    title:scene.title,text:bodyWithInsuranceSources(current,scene),worship\n  }));"]]) library = replaceOnce(library, before, after);
+      const enhanced = html.slice(0, start) + "function wireMyonDocumentTools(root) {\n  const dialog=root.getElementById('document-tool-dialog');\n  const close=root.getElementById('document-tool-close');\n  const box=root.getElementById('document-tool-frame');\n  const status=root.getElementById('document-tool-status');\n  let frame=null, key, assets, listening;\n\n  async function sendAssets(event) {\n    if(event.origin!=='null'||event.source!==frame?.contentWindow||event.data?.type!=='myon-load-document-assets')return;\n    const id=event.data.id;\n    if(typeof id!=='string'||id.length>100)return;\n    const requestFrame=frame;\n    if(!assets)assets=myonFreshToken().then(token=>window.myonLoadDocumentAssets(token)).catch(error=>{\n      assets=null;throw error;\n    });\n    let payload;\n    try {payload=await assets;} catch {}\n    if(frame===requestFrame&&frame.isConnected)frame.contentWindow.postMessage({type:'myon-document-assets',id,payload},'*');\n  }\n  close.onclick=()=>dialog.close();\n  dialog.addEventListener('close',()=>{listening?.abort();listening=null;});\n\n  return chapter=>{\n    if(!dialog.open){\n      listening?.abort();listening=new AbortController();\n      window.addEventListener('message',sendAssets,{signal:listening.signal});\n      dialog.showModal();\n    }\n    const nextKey=JSON.stringify(chapter??null);\n    if(frame&&key===nextKey)return;\n    key=nextKey;\n    status.hidden=false;status.textContent='문서 꾸미기를 열고 있어요.';\n    frame=document.createElement('iframe');\n    frame.title='문서 꾸미기';\n    frame.setAttribute('sandbox','allow-scripts allow-downloads');\n    frame.setAttribute('allow','web-share *; clipboard-write *; autoplay *');\n    frame.addEventListener('load',event=>{\n      if(event.currentTarget!==frame)return;\n      status.hidden=true;\n      if(chapter)frame.contentWindow.postMessage({type:'myon-document-chapter',...chapter},'*');\n    },{once:true});\n    frame.src='/myon-document-editor.html';\n    box.replaceChildren(frame);\n  };\n}\n\n" + library + html.slice(end);
+      return replaceOnce(enhanced, "frame-src https://www.youtube-nocookie.com", "frame-src https://myon.wdwave.kr/myon-document-editor.html https://www.youtube-nocookie.com");
+    } catch (error) {
+      console.warn(error.message);
+      return html;
+    }
+  }
   function allowLibraryPdf(html) {
     return html.replace(/(<meta[^>]*http-equiv="Content-Security-Policy"[^>]*content=")([^"]+)(?=")/i,
       (_whole, prefix, policy) => {
@@ -269,10 +293,11 @@ button:disabled { opacity: .65; cursor: wait; }
     if(!fromDrive) history.replaceState(null,'',location.pathname+route);
     window.myonVerifiedOwner=user.id;
     window.myonLoadBibleText = token => readRelease(bibleRelease, token);
+    window.myonLoadDocumentAssets = token => readRelease(documentAssetsRelease, token);
     window.myonLoadFont = (key,token) => Object.hasOwn(fontReleases,key)
       ? readReleaseBytes(fontReleases[key],token) : Promise.reject(new Error('등록된 글꼴을 확인해 주세요.'));
     document.open();
-    document.write(allowLibraryPdf(trustedHtml));
+    document.write(allowLibraryPdf(attachDocumentTools(trustedHtml)));
     const entrance = document.getElementById('myone-entrance');
     const card = entrance?.querySelector('.myone-entrance-card');
     if (card && !entrance.hidden) {
