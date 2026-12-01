@@ -598,6 +598,34 @@ body { margin: 0; }
     }
   }
 
+  function joinMyonHouseRelease(html,bridge,origin) {
+    const config={"page":"/myon-house/home-13daca6abd6a0692.html","uri":"/myon-house/bridge-a23985731bec0415.js","sha":"a23985731bec04153c1e425fc8fa5d32d04b54fb93d2fe2261c274e320bb275a","edits":[["frame-src https://myon.wdwave.kr/myon-document-editor.html","frame-src __MYON_HOUSE_FRAME__ https://myon.wdwave.kr/myon-document-editor.html"],["function installMyonTour(){","__MYON_HOUSE_BRIDGE__\nfunction installMyonTour(){"],["  data = next;\n  if (sync) myonTrackChanges(previous,next);","  data = next;\n  if (sync) myonTrackChanges(previous,next);\n  window.dispatchEvent(new Event('myon-house-change'));"],["function timelinePeriod(row) {\n  const age","function timelinePeriod(row) {\n  if(row.houseFrame && !row.milestoneDate){\n    const periods={before:-1,child:0,teens:10,twenties:20,thirties:30,forties:40,fifties:50,sixties:60,seventies:70,later:70,beyond:80};\n    if(Object.prototype.hasOwnProperty.call(periods,row.houseFrame))return periods[row.houseFrame];\n  }\n  const age"],["meetings:[dateField,{...titleField('만남 제목'),wide:true},long('facts','확인된 사실')","meetings:[dateField,{...titleField('만남 제목'),wide:true},long('houseConversation','나눈 이야기'),long('facts','확인된 사실')"],["['확인된 사실',meeting.facts],['상대가 한 말',meeting.speech]","['나눈 이야기',meeting.houseConversation],['확인된 사실',meeting.facts],['상대가 한 말',meeting.speech]"],["const caption = songs ? (href?'완성곡':'작업 중') : row.kind;","const caption = songs ? (href||row.attachment?.type==='audio'?'완성곡':'작업 중') : row.kind;"],["(row.lyrics?'\u003cp class=\"creative-text\">'","(songs&&row.attachment?.type==='audio'?previewHtml(row.attachment):'')+\n        (row.lyrics?'\u003cp class=\"creative-text\">'"],["if (!moment && !hook && !lyrics && !url)","if (!moment && !hook && !lyrics && !url && previous?.attachment?.type!=='audio')"],["  let root,active='tour',refreshTab,refreshFeature,trigger;","  let root,active='tour',refreshTab,refreshFeature,trigger;\n  let houseFrame,houseDock,lastHouseUrl;\n  function leaveHouse(){\n    if(host.hidden||active!=='house'||!houseFrame)return true;\n    if(houseFrame.canLeaveHouse && !houseFrame.canLeaveHouse())return false;\n    houseFrame.contentWindow?.myonHouseSuspend?.();\n    return true;\n  }\n  function recoverHouseHistory(){\n    history.pushState({...history.state,myonTourTab:'house'},'',lastHouseUrl||location.href);\n  }"],["    if(host.hidden)return;\n    host.hidden=true;main.classList.remove('tour-active');","    if(host.hidden)return true;\n    if(!leaveHouse())return false;\n    host.hidden=true;main.classList.remove('tour-active');"],["  function open(tab='tour',restoring=false){\n    if(!['tour','account','oni'].includes(tab))tab='tour';","  function open(tab='house',restoring=false){\n    if(!['house','tour','account','oni'].includes(tab))tab='house';\n    if(tab!=='house'&&!leaveHouse()){if(restoring)recoverHouseHistory();return false;}"],["    document.getElementById('where')?.setAttribute('data-hub','마이온 둘러보기');","    document.getElementById('where')?.setAttribute('data-hub',tab==='house'?'마이온의 집':'마이온 둘러보기');"],["\u003cnav class=\"hub-tabs\" aria-label=\"마이온 공간 설정\">\u003cbutton data-tab=\"tour\">둘러보기\u003c/button>","\u003cnav class=\"hub-tabs\" aria-label=\"마이온 공간 설정\">\u003cbutton type=\"button\" data-tab=\"house\">마이온의 집\u003c/button>\u003cbutton data-tab=\"tour\">둘러보기\u003c/button>"],["const settings=document.createElement('section');settings.className='hub-settings';stage.append(settings);","const settings=document.createElement('section');settings.className='hub-settings';stage.append(settings);\nhouseDock=document.createElement('section');houseDock.hidden=true;houseDock.setAttribute('aria-label','마이온의 집');stage.insertBefore(houseDock,back);\nconst houseStyle=document.createElement('style');houseStyle.textContent='.hub-tabs{flex-wrap:wrap}.shell.house-visible{max-width:none} .shell.house-visible .hub-head{margin-bottom:8px}.shell.house-visible #tour-back{margin-top:4px}@media(max-width:680px){.shell.house-visible .hub-head{display:block}.shell.house-visible .hub-head h1{margin-bottom:4px}.shell.house-visible .hub-tabs{gap:10px}.shell.house-visible .hub-tabs button{min-height:40px;padding:5px 2px;font-size:14px}}';root.append(houseStyle);"],["  $('tour').hidden=tab!=='tour';settings.hidden=tab==='tour';","  $('tour').hidden=tab!=='tour';settings.hidden=!['oni','account'].includes(tab);houseDock.hidden=tab!=='house';\n  stage.classList.toggle('house-visible',tab==='house');\n  $('tour-title').textContent=tab==='house'?'마이온의 집':'마이온 둘러보기';\n  if(tab==='house'){\n    lastHouseUrl=location.href;\n    if(!houseFrame)houseFrame=mountMyonHouse(host,houseDock,closeHub);\n    else window.dispatchEvent(new Event('myon-house-change'));\n  }"],["if(a){e.preventDefault();closeHub();openMenu(false);location.hash=a.hash;}","if(a){e.preventDefault();if(closeHub()===false)return;openMenu(false);location.hash=a.hash;}"],["entry.matches('#desktop-account-label,#myon126-account>summary')?'account':'tour'","entry.matches('#desktop-account-label,#myon126-account>summary')?'account':'house'"],["    if(!host.hidden&&event.target.closest('a[href^=\"#\"]')&&!host.contains(event.target))closeHub();","    if(!host.hidden&&event.target.closest('a[href^=\"#\"]')&&!host.contains(event.target)&&closeHub()===false){event.preventDefault();event.stopImmediatePropagation();}"],["window.addEventListener('hashchange',()=>{if(!history.state?.myonTourTab)closeHub();});","window.addEventListener('hashchange',()=>{if(!history.state?.myonTourTab&&closeHub()===false)recoverHouseHistory();});"],["window.addEventListener('popstate',()=>{const tab=history.state?.myonTourTab;if(tab)open(tab,true);else closeHub();});","window.addEventListener('popstate',()=>{const tab=history.state?.myonTourTab;if(tab)open(tab,true);else if(closeHub()===false)recoverHouseHistory();});"]]};
+    const nameMatches=[...html.matchAll(/function oniName\(\)\s*\{\s*try\s*\{\s*return localStorage\.getItem\(oniNameKey\)\s*\|\|\s*(['"])([^'"\\\r\n]{1,24})\1;?\s*\}\s*catch\s*\{\s*return\s*(['"])([^'"\\\r\n]{1,24})\3;?\s*\}\s*\}/g)];
+    if(nameMatches.length!==1||nameMatches[0][2]!==nameMatches[0][4])throw Error('호칭 원본을 확인해주세요.');
+    const name=nameMatches[0][2].trim().replace(/님$/,'').trim();
+    if(!name || !bridge || bridge.split('__HOUSE_PLAQUE_LITERAL__').length!==2)throw Error('집을 불러오지 못했어요.');
+    const plaque=JSON.stringify(name+'의 집').replace(/</g,'\\u003c');
+    const code=bridge.replace('__HOUSE_PLAQUE_LITERAL__',()=>plaque);
+    const frameSrc=new URL(config.page,origin).href;
+    for(const [anchor,replacement] of config.edits){
+      const i=html.indexOf(anchor);
+      if(i<0||html.indexOf(anchor,i+anchor.length)>=0)throw Error('기존 화면이 변경됐습니다.');
+      const value=replacement.replace('__MYON_HOUSE_FRAME__',()=>frameSrc).replace('__MYON_HOUSE_BRIDGE__',()=>code);
+      html=html.slice(0,i)+value+html.slice(i+anchor.length);
+    }
+    return html;
+  }
+  async function loadMyonHouseRelease(html){
+    try{
+      const [code,housePage]=await Promise.all([readLibraryScript("/myon-house/bridge-a23985731bec0415.js","a23985731bec04153c1e425fc8fa5d32d04b54fb93d2fe2261c274e320bb275a"),readLibraryScript("/myon-house/home-13daca6abd6a0692.html","13daca6abd6a069221e302964cec96bb4fdaaccfb300d704e3f855e4a654e039")]);
+      if(!housePage)throw Error('집 입구 버전을 확인해주세요.');
+      return joinMyonHouseRelease(html,code,location.origin);
+    }catch(error){
+      console.warn('집 화면을 준비하지 못해 기존 둘러보기를 엽니다.',error.message);
+      return null;
+    }
+  }
+
   async function readLibraryScript(path,expected) {
     const response = await fetch(path, {cache:'no-cache',signal:AbortSignal.timeout(7000)});
     if (!response.ok) return '';
@@ -786,8 +814,10 @@ body { margin: 0; }
     const application = attachDailyQuickMemo(applyMenuAndQuickMemo(attachTourHub(attachOniDesign(attachDeskDesign(attachWorkshopLibrary(attachWorkshopHome(attachDocumentTools(trustedHtml))))))));
     const approvedApplication = await applyWorkMenuRelease(application);
     if (signedOut) return;
+    const houseApplication = await loadMyonHouseRelease(approvedApplication);
+    if (signedOut) return;
     document.open();
-    document.write(allowLibraryPdf(approvedApplication));
+    document.write(allowLibraryPdf(houseApplication || approvedApplication));
     const entrance = document.getElementById('myone-entrance');
     const card = entrance?.querySelector('.myone-entrance-card');
     if (card && !entrance.hidden) {
@@ -812,6 +842,12 @@ body { margin: 0; }
       }
     }
     document.close();
+    if(!houseApplication){
+      const message=document.createElement('p');message.setAttribute('role','status');message.className='result-count';
+      message.textContent='집 화면을 불러오지 못해 기존 마이온 둘러보기를 열었어요.';
+      const menu=document.getElementById('myon-tour-entry');if(menu)menu.insertAdjacentElement('afterend',message);
+      const desktop=document.getElementById('myon-tour-pc');if(desktop)desktop.insertAdjacentElement('afterend',message.cloneNode(true));
+    }
     void installLibraryShare().catch(() => {});
   } catch (error) {
     if (signedOut) return;
