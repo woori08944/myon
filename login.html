@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+G2vfR+0K1p+aN4lmNXact+1tvNYrBuuHz/mSn2xpj8='; style-src 'unsafe-inline'; connect-src https://rwzktbohidfjhmykqjjq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t/AlCNL+mevfkQpDiHJ79KKN6g8V/DCY0V4+DYMct4s='; style-src 'unsafe-inline'; connect-src https://rwzktbohidfjhmykqjjq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>마이온 로그인 · MY ONE</title>
 <style>
 :root{color-scheme:light;font:16px/1.6 system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#213a32;background:#f6f3eb}
@@ -112,7 +112,7 @@
     sessionStorage.setItem(sessionKey,JSON.stringify(sessionOf(session)));
     signIn.hidden = true;
     signOut.hidden = false;
-    location.replace('/#today');
+    location.replace('/#my-house');
   } catch (error) {
     if ([400,401,403].includes(error.status)) clear();
     showSignIn('마이온이 계정을 확인하지 못했어요. 다시 시도해 주세요.');
