@@ -13,7 +13,7 @@ assert.equal(sha(bootBytes,'base64'),entryScript[2]);
 let gateway;
 const env = {
   fetch: async path => ({ok:true,arrayBuffer:async()=>read(path)}),
-  crypto:webcrypto,TextEncoder,TextDecoder,
+  crypto:webcrypto,TextEncoder,TextDecoder,AbortSignal,
   document:{open(){},write(html){gateway=html},close(){},getElementById(){throw Error('Gateway authentication or integrity failed')}}
 };
 await vm.runInNewContext(bootBytes.toString(),env);
