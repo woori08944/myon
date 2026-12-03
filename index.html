@@ -88,12 +88,12 @@
   max-width: 100%;
   height: 146px;
   margin-bottom: 4px;
-  background: var(--myon-welcome-oni) 0 53% / 300% auto no-repeat;
-  -webkit-mask-image: radial-gradient(ellipse 64% 65% at 50% 53%, #000 57%, transparent 84%);
-  mask-image: radial-gradient(ellipse 64% 65% at 50% 53%, #000 57%, transparent 84%);
+  background: var(--myon-welcome-oni) center / contain no-repeat;
+  -webkit-mask-image: none;
+  mask-image: none;
   animation: myon-welcome-greet 2.25s ease-in-out infinite;
 }
-#myon-garden-opening[data-phase="security"] .myon-welcome-oni { background-position: 50% 53%; }
+#myon-garden-opening[data-phase="security"] .myon-welcome-oni { background-position: center; }
 #myon-garden-opening:is([data-phase="house"],[data-phase="rooms"]) .myon-welcome-oni { background-position: 100% 51%; }
 #myon-garden-opening[data-phase="error"] .myon-welcome-oni { animation: none; }
 @keyframes myon-welcome-greet {
@@ -152,7 +152,7 @@
   #myon-garden-opening .myon-welcome-arch::before,
   #myon-garden-opening .myon-welcome-arch::after { transition: none; }
 }
-#myon-garden-opening{--myon-welcome-oni:url("/myon-house/oni-original-ee669f640bb4a206.webp");}
+#myon-garden-opening{--myon-welcome-oni:url("/myon-house/oni-leaf-14206659272be648.webp");}
 </style></head><body><div id="myon-garden-opening" data-phase="gate">
   <div class="myon-welcome-card">
     <div class="myon-welcome-visual" aria-hidden="true">
@@ -168,4 +168,4 @@
       <button type="button" class="myon-welcome-retry" hidden>다시 열기</button>
     </div>
   </div>
-</div><script src="/myon-house/entry-385026a991fb8c50.js" integrity="sha256-OFAmqZH7jFCRF/mTMlpk899xSD1uvtpnl/Ut1K1DIxQ="></script></body></html>
+</div><script src="/myon-house/entry-03c9ed324c6857a7.js" integrity="sha256-A8ntMkxoV6cg/MJb4goVT+nmz6AgGS5Yv+gU57apwro="></script></body></html>
