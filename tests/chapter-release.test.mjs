@@ -38,7 +38,9 @@ test('Entry, popup, house and changed house assets match actual bytes and SRI',(
 
 test('Theme runs after authenticated menu verification and keeps original application markup',()=>{
   const source=gateway.match(/function attachApprovedChapterTheme\(html\) \{[\s\S]*?\n  \}/)[0];
-  const ctx={};vm.runInNewContext(source,ctx);
+  const ctx={console:{warn(){}}};
+  vm.runInNewContext(read('myon-chapter-layout.js'),ctx);
+  vm.runInNewContext(source,ctx);
   const original='<html><head><title>Original</title></head><body><main id="view"><button id="save">Save</button></main></body></html>';
   const themed=ctx.attachApprovedChapterTheme(original);
   const style=themed.match(/<style id="myon-chapter-theme">[\s\S]*?<\/style>/)[0];

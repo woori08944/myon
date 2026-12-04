@@ -31,3 +31,21 @@ dialog{background:#fffdf8;border:1px solid var(--line);border-radius:20px;box-sh
 dialog::backdrop{background:#243e3359;backdrop-filter:blur(2px)}
 @media(max-width:660px){h1,.hero h1,.cover h1{font-size:25px!important}.hero-copy,.cover-copy{padding:18px!important}.hero,.cover{grid-template-columns:minmax(0,1fr)}.library-art{display:none}.tabs{gap:3px}.tab,.tabs button{padding:8px;font-size:13px}.head-row{gap:8px;flex-wrap:wrap}.search{width:100%;max-width:100%}.cover-surface{min-height:110px}}
 }
+@media screen {
+/* 05 / 06: titles above the working surface; finished works remain book covers. */
+.desk-app .cover,.page>.hero{display:block!important;min-height:0!important;padding:0 0 18px!important;margin:0 0 18px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important}
+.desk-app .cover::before,.desk-app .cover::after{content:none!important}
+.desk-app .cover-copy,.page>.hero .hero-copy{padding:0!important;width:auto!important;max-width:none}
+.desk-app .cover p,.page>.hero p{margin:7px 0 14px;color:var(--muted)}
+.page>.hero .library-art{display:none}
+.desk-section,.kit-shelf{padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.desk-more .row,.list .row{border-radius:0;border-color:var(--line);min-height:48px}
+.feature-boards{gap:16px}
+.books{gap:18px}
+.book-card .cover-surface{min-height:170px;padding:18px;background:#f1f2e8;border-radius:12px 12px 0 0}
+.book-card .book-meta{padding:12px 14px}
+.book-card .book-meta strong{font-size:15px;line-height:1.5}
+.book-card{overflow:hidden}
+.page .head-row{align-items:center}
+@media(max-width:660px){.desk-section,.kit-shelf{padding:16px}.books{gap:12px}.book-card .cover-surface{min-height:130px;padding:12px}.book-card .book-meta{padding:10px}.page .head-row{flex-wrap:wrap}}
+}
