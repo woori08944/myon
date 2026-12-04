@@ -15,6 +15,13 @@ const home=read(config.page.slice(1));
 const cardsPath=home.match(/src="([^\"]*home-cards[^\"]+\.js)"/)[1];
 const cards=read(cardsPath.slice(1));
 
+test('Oni roster and thread use the house route allowed by the current frame policy',()=>{
+  const path=index.match(/src="([^\"]*oni-companion[^\"]+\.js)"/)[1];
+  const source=read(path.slice(1));
+  const endpoint=source.match(/const endpoint='([^']+)';/)[1];
+  assert.equal(endpoint,config.page+'?surface=');
+});
+
 test('Entry, popup, house and changed house assets match actual bytes and SRI',()=>{
   for(const html of [index,home]) for(const tag of html.matchAll(/<(?:script|link)\b[^>]*>/g)){
     const path=tag[0].match(/(?:src|href)="([^\"]+)"/)?.[1];
