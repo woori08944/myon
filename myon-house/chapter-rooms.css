@@ -32,6 +32,7 @@ input,textarea,select,#editor input:not([type=checkbox]),#editor textarea,#edito
 .office-journal::after{content:none}.office-journal :is(h2,h3,p,strong){color:#294d3a;text-shadow:none}
 .house-entry-actions .house-work-entry,.house-entry-actions .house-mail-entry{border:1px solid #dce3d4;border-radius:14px;box-shadow:none}
 .house-entry-actions .house-work-entry{background:#edf2e7;color:#294d3a}.house-entry-words strong{font-size:21px}.house-entry-words small{font-size:13px}
+.house-entry-actions .house-work-entry .house-entry-words small,.house-entry-actions .house-work-entry .house-entry-arrow{color:#52674e}
 .garden-ways button,.garden-doors button{box-shadow:none;border-radius:14px}
 dialog,#editor{border:1px solid #e4ded2;border-radius:22px;background:#fffdf8;color:#263e34;box-shadow:0 16px 48px #233c2d26}
 dialog::backdrop{background:#243e3359;backdrop-filter:blur(2px)}
