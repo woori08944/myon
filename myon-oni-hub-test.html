@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>마이온 온이 · TEST</title>
+</head>
+<body>
+  <p role="status">온이를 여는 중이에요.</p>
+  <script>
+    (() => {
+      'use strict';
+
+      const hubOrigin = 'https://admin.wdwave.kr';
+      const myonOrigin = 'https://myon.wdwave.kr';
+      const channel = 'myon-oni-workspace-test';
+      const allowedPath = '/wd-insurance-hub-test.html';
+      if (location.origin !== myonOrigin || parent === window || parent !== top) {
+        document.querySelector('[role="status"]').textContent = '설계사허브 TEST 안에서 온이를 열어 주세요.';
+        return;
+      }
+
+      window.addEventListener('message', connect);
+      async function connect(event) {
+        const { data } = event;
+        if (event.origin !== hubOrigin || event.source !== parent ||
+            data?.type !== channel || data.kind !== 'connect' || data.path !== allowedPath ||
+            !/^[a-f0-9-]{36}$/.test(data.id)) return;
+        window.removeEventListener('message', connect);
+
+        let lastState;
+        function report(state) {
+          if (state === lastState) return;
+          lastState = state;
+          parent.postMessage({ type: channel, kind: state, id: data.id }, hubOrigin);
+        }
+        report('loading');
+
+        try {
+          const home = await fetch('/', { signal: AbortSignal.timeout(20000) });
+          if (!home.ok) throw Error('마이온 입구를 확인해 주세요.');
+          const shell = new DOMParser().parseFromString(await home.text(), 'text/html');
+          const scripts = Array.from(shell.querySelectorAll('script'));
+          if (scripts.length !== 2) throw Error('마이온 릴리스 구성이 바뀌었어요.');
+          const [companion, entry] = scripts;
+          for (const [script, pattern] of [
+            [companion, /^\/myon-house\/oni-companion-[a-f0-9]+\.js$/],
+            [entry, /^\/myon-house\/entry-[a-f0-9]+\.js$/]
+          ]) {
+            if (!pattern.test(script.getAttribute('src')) ||
+                !/^sha256-[A-Za-z0-9+/]{43}=$/.test(script.integrity)) {
+              throw Error('마이온 릴리스 주소를 확인해 주세요.');
+            }
+          }
+          const response = await fetch(companion.getAttribute('src'), {
+            integrity: companion.integrity,
+            signal: AbortSignal.timeout(20000)
+          });
+          if (!response.ok) throw Error('온이 릴리스를 확인해 주세요.');
+          const source = await response.text();
+          const topOnly = '  if (window !== window.top) return;';
+          if (source.indexOf(topOnly) === -1 || source.indexOf(topOnly) !== source.lastIndexOf(topOnly)) {
+            throw Error('온이의 실행 조건이 바뀌었어요.');
+          }
+
+          companion.remove();
+          const customized = shell.createElement('script');
+          customized.textContent = source.replace(topOnly, '');
+          if (/<\/script/i.test(customized.textContent)) throw Error('온이 스크립트 형식을 확인해 주세요.');
+          entry.before(customized);
+          history.replaceState(null, '', location.pathname + '#oni');
+
+          let opened = false;
+          const observer = new MutationObserver(inspect);
+          observer.observe(document, {
+            subtree: true,
+            childList: true,
+            attributes: true,
+            attributeFilter: ['data-desk', 'hidden', 'inert', 'disabled']
+          });
+
+          function inspect() {
+            const launcher = document.querySelector('#oniDock[data-desk] #oniFab');
+            if (window.myonVerifiedOwner && launcher && !launcher.closest('[hidden],[inert]')) {
+              report('ready');
+              if (!opened) {
+                opened = true;
+                launcher.click();
+              }
+              return;
+            }
+            const signin = document.getElementById('signin');
+            if (signin && !signin.disabled && !signin.hidden && !signin.closest('[hidden]')) {
+              // Google OAuth starts in a top-level tab. The original Myon session
+              // is reused naturally when this tab returns to the hub.
+              signin.disabled = true;
+              report('signin');
+            }
+          }
+
+          document.open();
+          document.write('<!doctype html>' + shell.documentElement.outerHTML);
+          document.close();
+        } catch {
+          const status = document.querySelector('[role="status"]');
+          if (status) status.textContent = '마이온에서 온이를 불러오지 못했어요.';
+          report('error');
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
