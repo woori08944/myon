@@ -82,6 +82,7 @@ body{background:var(--canvas);color:var(--ink)}
 #view .oni-hero-title h1{font-size:28px}
 #view .oni-intro{gap:14px;margin-top:12px}
 #view .oni-intro .oni-avatar{width:58px;height:64px;min-width:58px;background:transparent;box-shadow:none;border:0}
+#view .oni-intro .oni-avatar-art{width:58px;height:64px;background:url('/myon-house/oni-leaf-14206659272be648.webp') center/contain no-repeat;-webkit-mask-image:none;mask-image:none;filter:none}
 #view .oni-speech{border:1px solid #e1e5d9;border-radius:18px 18px 18px 5px;box-shadow:none;background:#fffef9;padding:12px 16px}
 #view .oni-speech p{font-size:16px;font-weight:500}
 #view .oni-speech .oni-state{font-size:13px;color:#6a786a}
