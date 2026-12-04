@@ -1,0 +1,100 @@
+/* Approved chapter styling; existing room artwork, controls and storage stay intact. */
+@media screen {
+:root{--house-type:Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--ink:#263e34;--muted:#657066;--card:#fffdf8;--myline:#e4ded2;--line:#e4ded2}
+body{background:#f7f4ec;color:#263e34;font-family:var(--house-type);line-height:1.6}
+body>header{background:#fffdf8;border-bottom:1px solid #e4ded2;box-shadow:none}
+.brand .word{font-family:var(--house-type);color:#285547;font-size:20px;letter-spacing:.01em}
+button,input,textarea,select{font-family:var(--house-type)}
+button,a,input,textarea,select{outline-offset:3px}
+:is(button,a,input,textarea,select):focus-visible{outline:2px solid #47765d}
+.frame{background:#fffdf8;border:1px solid #e4ded2;border-radius:20px;box-shadow:none}
+.copy{color:#263e34;padding:26px;gap:14px}
+.copy h1,.frame .copy h1{font:700 28px/1.4 var(--house-type);letter-spacing:-.035em}
+.copy .desc{font-size:15px;color:#657066;line-height:1.6}
+.copy .eyebrow{font-size:12px;font-weight:500;letter-spacing:.02em;color:#6e7b6b}
+.copy :is(h2,h3),.furnishing .object-title{font-family:var(--house-type);letter-spacing:-.025em;font-weight:650}
+.copy h2{font-size:20px}.copy h3{font-size:16px}
+.back,.textBtn{font-family:var(--house-type);font-size:14px;color:#315e49;min-height:44px}
+.room{background:#fffdf4ed;color:#2e4c39;border:1px solid #e5e0d3;box-shadow:0 2px 5px #2b3b2517;border-radius:18px;font-family:var(--house-type);font-weight:600;font-size:13px}
+#tabs,body.inside .copy #tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #e4ded2;padding:0;margin:0 0 8px}
+#tabs .tab,body.inside .copy #tabs .tab{min-height:44px;flex:1 1 auto;padding:9px 12px;border:0;border-bottom:2px solid transparent;border-radius:0;background:#fffdf8;color:#596b5f;font:600 14px/1.45 var(--house-type)}
+#tabs .tab[aria-pressed=true],body.inside .copy #tabs .tab[aria-pressed=true]{border-bottom:2px solid #315e49;background:#eaf0e6;color:#244d3c}
+.primary,.copy .controls .primary,.garden-ways .primary,#editor .primary{background:#315e49;color:#fffdf8;border:1px solid #315e49;border-radius:10px;box-shadow:none;font:600 14px/1.5 var(--house-type);min-height:44px;padding:9px 15px}
+.soft,.out,.entry{font-family:var(--house-type);border-color:#e4ded2;border-radius:10px;color:#355442;box-shadow:none}
+.soft{background:#f0f3eb;min-height:44px}
+.entry{padding:13px 4px;border:0;border-bottom:1px solid #e7e2d6;background:transparent;min-height:50px}
+.entry strong{font-size:16px;font-weight:600}.entry small{font-size:13px;color:#657066}
+.record,.attachments,.furnishing{background:#fffdf8;border:1px solid #e4ded2;border-radius:14px;box-shadow:none}
+.furnishing{padding:18px}.furnishing .object-title{font-size:18px}
+.field>span{font-size:14px;font-weight:600}
+input,textarea,select,#editor input:not([type=checkbox]),#editor textarea,#editor select{border-color:#dcded3;border-radius:10px;background:#fffefa;color:#263e34;font-size:16px;line-height:1.65}
+.office-journal{background:#f0f3e8;color:#294d3a;border:1px solid #dce3d4;border-radius:14px;box-shadow:none;padding:20px}
+.office-journal::after{content:none}.office-journal :is(h2,h3,p,strong){color:#294d3a;text-shadow:none}
+.house-entry-actions .house-work-entry,.house-entry-actions .house-mail-entry{border:1px solid #dce3d4;border-radius:14px;box-shadow:none}
+.house-entry-actions .house-work-entry{background:#edf2e7;color:#294d3a}.house-entry-words strong{font-size:21px}.house-entry-words small{font-size:13px}
+.house-entry-actions .house-work-entry .house-entry-words small,.house-entry-actions .house-work-entry .house-entry-arrow{color:#52674e}
+.garden-ways button,.garden-doors button{box-shadow:none;border-radius:14px}
+dialog,#editor{border:1px solid #e4ded2;border-radius:22px;background:#fffdf8;color:#263e34;box-shadow:0 16px 48px #233c2d26}
+dialog::backdrop{background:#243e3359;backdrop-filter:blur(2px)}
+#editor .dialog-head{background:#fffdf8;border-bottom:1px solid #e4ded2}
+#editor .share,#editor .attachments{background:#f6f5ed;border-color:#e4ded2;border-radius:12px}
+#mailboxDialog{width:min(620px,calc(100vw - 28px));max-height:calc(90dvh - env(safe-area-inset-top));height:fit-content;padding:22px;overflow:auto}
+#mailboxDialog>header{display:flex;align-items:center;justify-content:space-between;gap:14px;background:transparent;border:0;margin-bottom:14px;padding:0;position:static}
+#mailboxTitle{display:flex;align-items:center;gap:13px;font:700 24px/1.3 var(--house-type);margin:0}
+#mailboxTitle::before{content:'';display:block;flex:none;width:44px;height:58px;background:url('/myon-house/porch-mailbox-7f1652ea4888640c.webp') center/contain no-repeat}
+#mailboxClose{width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:#f0f2e9;color:#355442;font-size:22px}
+#mailboxFilters{display:flex;gap:5px;flex-wrap:wrap;padding:4px;background:#f1f2e9;border-radius:13px;margin-bottom:16px}
+#mailboxFilters .mailbox-filter{flex:1 1 auto;min-height:40px;font:600 13px/1.4 var(--house-type);border:0;border-radius:10px;background:transparent;color:#61705f;padding:9px 8px;white-space:nowrap}
+#mailboxFilters .mailbox-filter[aria-pressed=true]{background:#315e49;color:#fffdf8;box-shadow:none}
+#mailboxItems:empty{display:none}
+#mailboxItems details{padding:14px;border:1px solid #e4ded2;border-radius:13px;background:#fffefa;margin:8px 0}
+#mailboxItems summary{font-weight:600;cursor:pointer;line-height:1.6;overflow-wrap:anywhere}
+#mailboxItems p{white-space:pre-wrap;overflow-wrap:anywhere;color:#657066;font-size:14px}
+#mailboxDialog>p{font-size:14px;color:#657066}
+#mailboxDialog>iframe{display:block;background:transparent;border:0;border-radius:12px}
+#mailboxDialog>iframe[hidden]{display:none}
+.mailbox-oni-note{display:flex;align-items:center;gap:10px;border-top:1px solid #e7e2d6;padding-top:14px;margin-top:14px;color:#657066;font-size:13px}
+.mailbox-oni-note img{width:30px;height:38px;object-fit:contain}
+@media(min-width:701px){body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .frame{display:block;max-width:1060px;margin-inline:auto}body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .frame>.picture{position:relative;aspect-ratio:auto;height:240px;min-height:0;width:100%}body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .copy{padding:26px 32px}body.inside .picture .place-tag{font-size:13px}}
+@media(max-width:700px){.wrap{padding-inline:12px}.copy{padding:18px}.frame .copy h1{font-size:25px}.copy .desc{font-size:14px}.picture.interior{aspect-ratio:1.9}.furnishing{padding:15px}#tabs .tab,body.inside .copy #tabs .tab{font-size:13px;padding:9px 8px}#mailboxDialog{padding:17px;width:calc(100vw - 20px);border-radius:21px}#mailboxTitle{font-size:22px}#mailboxTitle::before{width:35px;height:48px}#mailboxFilters .mailbox-filter{font-size:12px;padding:9px 6px}.house-entry-words strong{font-size:18px}}
+}
+/* 07–10: original room art below the chapter title, then tabs and working content. */
+@media screen {
+.chapter-room-heading{display:flex;align-items:center;gap:16px;padding:16px 24px;border-bottom:1px solid #e4ded2;background:#fffdf8}
+.chapter-room-heading[hidden]{display:none}
+.chapter-room-heading h1{font:650 22px/1.4 var(--house-type);letter-spacing:-.03em;margin:0;flex:1;text-align:center;padding-right:70px;color:#263e34}
+.chapter-room-heading .back{min-width:70px;flex:none;padding:8px 0;margin:0;border:0;background:transparent}
+body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=collab],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .frame{display:block;max-width:980px;margin-inline:auto;overflow:hidden}
+body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=collab],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .frame>.picture{position:relative;height:clamp(170px,25vw,260px);min-height:0;aspect-ratio:auto;width:100%;border-radius:0}
+body.inside .frame>.picture .place-tag{display:none}
+body.inside .copy{padding:22px 26px;gap:14px}
+body.inside .copy>#kicker{display:none}
+body.inside .copy>#desc{margin:0 0 10px;font-size:14px}
+body.inside .copy>#desc:empty{display:none}
+body.inside .copy #tabs{margin:0 0 16px}
+body.inside .copy #tabs .tab{flex:1 1 0;min-width:0;font-size:14px;padding:11px 8px}
+body.inside :is(.furnishing,.record){padding:18px;border-radius:12px;background:#fffdf8}
+body.inside .furnishing .object-title{font-size:16px;margin:0 0 14px}
+body.inside .copy .entry{padding:14px 2px;min-height:52px;border-radius:0}
+body.inside .copy .entry strong{font-size:15px}
+body.inside .copy .entry small{font-size:13px;margin-top:3px;line-height:1.5}
+body.inside .controls{display:flex;gap:10px;flex-wrap:wrap}
+body.inside .controls>.primary{flex:1;min-width:160px}
+body[data-scene=collab] .record{margin-bottom:14px}
+body[data-scene=work] .office-journal{padding:18px;margin-bottom:16px}
+body[data-scene=study] .bookshelf{box-shadow:none;border-color:#e4ded2}
+body[data-scene=living] .television{border:1px solid #e4ded2;border-radius:12px;padding:14px;background:#f2f3e9;box-shadow:none}
+body[data-scene=bed] audio{display:block;width:100%;max-width:100%;margin:12px 0}
+body[data-scene=table] .letter-tray{background:#fffdf8;box-shadow:none}
+body[data-scene=path] .garden-ways,body[data-scene=door] .garden-doors{gap:12px}
+@media(max-width:700px){
+ .chapter-room-heading{padding:12px 16px;gap:8px}
+ .chapter-room-heading h1{font-size:19px;padding-right:54px}
+ .chapter-room-heading .back{min-width:54px;font-size:13px}
+ body.inside .copy{padding:16px}
+ body.inside .copy #tabs{overflow-x:auto;flex-wrap:nowrap;gap:2px}
+ body.inside .copy #tabs .tab{flex:1 0 auto;font-size:13px;padding:10px 8px}
+ body.inside :is(.furnishing,.record){padding:14px}
+ body.inside .copy input,body.inside .copy select,body.inside .copy textarea{max-width:100%;min-width:0}
+}
+}
