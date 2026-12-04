@@ -1,0 +1,22 @@
+/* The same quiet palette as the chapters, without changing TALK routes or state. */
+#oniDock[data-desk] .od-sheet{width:min(370px,calc(100vw - 24px));padding:17px 18px 10px;border-radius:23px;background:#fffdf8;color:#263e34;box-shadow:0 10px 32px #233c2d20}
+#oniDock[data-desk] .od-head{margin-bottom:10px;gap:8px}
+#oniDock[data-desk] .od-head img{width:32px;height:40px}
+#oniDock[data-desk] .od-head strong{font-size:19px}
+#oniDock[data-desk] .od-suggestions{margin:8px 0 12px;gap:6px}
+#oniDock[data-desk] .od-suggestions button{background:#f0f3eb;font-size:12px;min-height:36px}
+#oniDock[data-desk] .od-section{padding-top:10px;margin-top:8px}
+#oniDock[data-desk] .od-section strong{font-size:14px}
+#oniDock[data-desk] .od-person{min-height:58px;padding:6px 1px;gap:10px}
+#oniDock[data-desk] .od-avatar{width:36px;height:36px;font-size:17px}
+#oniDock[data-desk] .od-desc strong{font-size:14px}
+#oniDock[data-desk] .od-desc small{max-width:195px}
+#oniDock[data-desk] .od-links{gap:4px;margin:9px 0}
+#oniDock[data-desk] a.od-link{border:0;background:transparent;box-shadow:none;min-height:64px;font-size:10.5px;padding:6px 0}
+#oniDock[data-desk] a.od-link:is(:hover,:focus-visible){background:#f0f3eb}
+#oniDock[data-desk] .od-link svg{padding:6px;width:20px;height:20px;border-radius:11px}
+#oniDock[data-desk] .od-segment{background:#eef1e7;border-color:#e3e6db}
+#oniDock[data-desk] .od-foot{margin-top:8px;padding-top:6px}
+#oniDock[data-desk] .od-foot button{font-size:13px}
+.od-live-thread{background:#fffdf8;box-shadow:0 10px 32px #233c2d20}
+@media(max-width:600px){#oniDock[data-desk] .od-sheet{width:calc(100% - 16px);max-width:390px;inset:auto 0 max(8px,env(safe-area-inset-bottom));margin-inline:auto;border-radius:23px;padding:15px 15px 10px;max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}

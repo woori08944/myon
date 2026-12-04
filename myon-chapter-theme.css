@@ -1,0 +1,95 @@
+/* Approved 2026-12-04: quiet ivory / forest green. Presentation only. */
+@media screen {
+:root{--paper:#fffdf8;--canvas:#f7f4ec;--ink:#263e34;--muted:#657066;--line:#e4ded2;--violet:#315e49;--violet-dark:#244d3c;--violet-soft:#eaf0e6;--green:#315e49}
+body{background:var(--canvas);color:var(--ink)}
+#shell{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.6}
+#shell :is(button,input,textarea,select){font-family:inherit}
+#view{max-width:1280px;margin-inline:auto;min-width:0}
+#view :is(h1,h2,h3){font-family:inherit;color:var(--ink);letter-spacing:-.035em;word-break:keep-all}
+#view h1{font-size:clamp(25px,2.5vw,30px);font-weight:700;line-height:1.35}
+#view h2{font-size:20px;font-weight:650;line-height:1.45}
+#view h3{font-size:16px;font-weight:650}
+#view :is(.heading,.section-head){gap:10px;margin-bottom:16px}
+#view :is(.card,.pad,.record,.routine-expander,.oni-workspace,.people-life-book,.life-chapter-paper,.journal-open-book,.workshop-home,.library144-hero){border-color:var(--line);box-shadow:none}
+#view :is(.card,.record,.oni-workspace,.people-life-book,.life-chapter-paper,.workshop-home){background:var(--paper);border-radius:16px}
+#view :is(.pad,.oni-dialogue){padding:20px}
+#view :is(input,textarea,select){border-color:#dcded3;background:#fffefa;color:var(--ink);border-radius:10px;max-width:100%;min-width:0}
+#view :is(input:not([type=checkbox]):not([type=radio]),select){min-height:44px}
+#view textarea{line-height:1.7}
+#view :is(button,a,input,textarea,select):focus-visible{outline:2px solid #47765d;outline-offset:3px}
+#view .btn{border-radius:10px;box-shadow:none;min-height:42px;font-size:14px;font-weight:600;letter-spacing:-.02em}
+#view .btn.primary{background:#315e49;color:#fffdf8;border-color:#315e49;box-shadow:none}
+#view .btn.subtle{background:#f0f3eb;color:#315642;border-color:#e0e6da}
+#view :is(.empty,.form-note,.hint){color:#657066;line-height:1.65}
+#view .empty{background:#f4f5ef;border-radius:10px}
+#view :is(.list,.line-item,.reading-row,.task-row){border-color:var(--line)}
+#view :is(.line-item,.reading-row){min-height:48px}
+.myone-tabs{background:transparent;border-color:var(--line);gap:4px}
+.myone-tab{background:#fffdf8;border-radius:0;border:0;border-bottom:2px solid transparent;box-shadow:none;min-height:46px;color:#596b5f;font-size:14px;font-weight:600}
+.myone-tab[aria-selected=true],.myone-tab[aria-current=page]{background:#eaf0e6;border-bottom-color:#315e49;color:#244d3c}
+.pc-rail{background:#f8f6ef;color:#304c3f;border-right:1px solid var(--line)}
+.pc-rail .pc-brand{color:#285547;font-size:21px}
+.pc-rail .full-menu-group{border-color:var(--line)}
+.pc-rail .full-menu-group h3{color:#69776b;font-weight:600;font-size:12px}
+.pc-rail .full-menu-group a{color:#304c3f;font-weight:600;border-radius:9px;min-height:44px}
+.pc-rail .full-menu-group a:is(:hover,[aria-current=page]){background:#e7eee1;color:#244d3c}
+/* Today retains live calendar/task slots and the existing time card. */
+#view .today-view :is(.home60-heading,.heading){background:none;min-height:0;padding:0;box-shadow:none}
+#view .today-view .heading h1{font-size:28px}
+#view .today-desk{gap:20px;align-items:start}
+#view .today-view .myon-home-agenda{background:#fffdf8;border:1px solid var(--line);padding:24px;border-radius:18px}
+#view .myon-home-agenda-group{padding-block:12px;border-color:var(--line)}
+#view .myon-home-agenda-group h3{color:#355b47;font-size:14px;margin:0 0 8px}
+#view .myon-home-agenda-row{min-height:38px;font-size:16px;gap:14px;line-height:1.5}
+#view .myon-home-agenda-row time{font-variant-numeric:tabular-nums;color:#476655}
+#view .myon-home-agenda .empty{background:#f6f7f2;padding:8px 10px;text-align:left;font-size:14px}
+#view .routine-intro{border:1px solid var(--line);border-radius:18px;box-shadow:none;overflow:hidden;background-color:#f2f0e5;color:var(--ink)}
+#view .routine-intro-copy{padding:22px;min-height:210px;box-shadow:none}
+#view .routine-intro-copy::before{background:linear-gradient(90deg,#fffdf6db,#fffdf64d 64%,transparent);box-shadow:none}
+#view .routine-intro :is(.routine-date,.routine-clock,h2,p){color:#294a39;text-shadow:none}
+#view .routine-intro.routine-night :is(.routine-date,.routine-clock,h2,p){color:#fff9ee}
+#view .routine-intro.routine-night .routine-intro-copy::before{background:transparent}
+#view .routine-date{font-size:13px;letter-spacing:0}
+#view .routine-clock{font-family:inherit;font-weight:500;font-size:clamp(34px,3vw,44px);letter-spacing:-.06em;border-radius:10px;box-shadow:none}
+#view .routine-intro h2{font-size:19px;line-height:1.5;margin:10px 0}
+#view .routine-intro .btn{font-size:13px;min-height:40px;padding:8px 12px;box-shadow:none}
+#view .myon-home-step{margin-top:16px}
+#view .myon-home-step :is(.card,.word-step-card){box-shadow:none;border:1px solid var(--line);border-radius:13px;background:#fffdf8}
+#view .compact-shortcuts{margin-top:24px;border-top:1px solid var(--line);padding-top:8px;background:none;box-shadow:none}
+#view .compact-shortcuts>summary{font-size:14px;color:#315e49;min-height:44px}
+/* Schedule / Word / Life / People: keep chapters and controls, reduce decoration. */
+#view :is(.schedule-page,.word-home,.scripture-home,.journal-room,.people-view,.work-notes-page,.library144){min-width:0}
+#view .schedule-page :is(.week-day,.schedule-list){border-color:var(--line);box-shadow:none}
+#view .week-day{border-radius:10px;background:#fffdf8}
+#view .week-day[aria-current=date]{background:#e7eee1;color:#244d3c}
+#view :is(.word-home,.scripture-home) :is(.hero,.cover){border-color:var(--line);box-shadow:none;background:#f1f3e9;border-radius:16px}
+#view :is(.word-home,.scripture-home) :is(.hero h1,.cover h1){font-size:28px}
+#view .word68-hero.scripture-desk{box-shadow:none;border:1px solid var(--line);border-radius:16px}
+#view .myone-verse-row{padding-block:13px;border-color:var(--line)}
+#view :is(.journal-split,.life-chapter-paper,.people-life-book){border-color:var(--line);background:#fffdf8;box-shadow:none}
+#view :is(.life-chapter-paper,.people-life-book) :is(h1,h2){font-family:inherit}
+#view .people-view :is(.line-item,.person-card){border-radius:12px;box-shadow:none;border-color:var(--line)}
+#view .work-notes-page :is(.card,.work-journal-sheet){box-shadow:none;border-color:var(--line);background:#fffdf8}
+#view .workshop-home :is(.workshop-library-hero,.workshop-cover,.library-hero){background:#f2f3e9;border-color:var(--line);box-shadow:none}
+#view .workshop-home :is(.files-body,.workshop-library-layout){border-color:var(--line);background:#fffdf8}
+#view .workshop-library-layout .files-hero{background:#f2f3e9;color:#263e34;border-color:var(--line);box-shadow:none}
+#view .library144-hero{border:1px solid var(--line);background:#f2f3e9;border-radius:16px;padding:20px}
+#view .library144-hero h1{font-size:28px}
+#view :is(.library144-grid,.library144-matches) :is(.card,.file-card){border-color:var(--line);box-shadow:none;background:#fffdf8}
+/* Oni's room stays useful without an oversized ornamental banner. */
+#view .oni-hero{background:#f1f2e8;border:1px solid var(--line);border-radius:18px;box-shadow:none;min-height:0;padding:20px}
+#view .oni-light{opacity:.25}
+#view .oni-hero-title h1{font-size:28px}
+#view .oni-intro{gap:14px;margin-top:12px}
+#view .oni-intro .oni-avatar{width:58px;height:64px;min-width:58px;background:transparent;box-shadow:none;border:0}
+#view .oni-speech{border:1px solid #e1e5d9;border-radius:18px 18px 18px 5px;box-shadow:none;background:#fffef9;padding:12px 16px}
+#view .oni-speech p{font-size:16px;font-weight:500}
+#view .oni-speech .oni-state{font-size:13px;color:#6a786a}
+#view .oni-workspace{margin-top:18px;gap:20px;border:0;background:transparent;padding:0}
+#view .oni-dialogue{border:1px solid var(--line);border-radius:16px;background:#fffdf8}
+#view .oni-composer textarea{border-radius:14px;background:#fffefa}
+#view .oni-room-door{box-shadow:none}
+#view .od-connections{background:#f5f6ee;border:1px solid var(--line);border-radius:14px}
+@media(min-width:900px){#view .today-desk{grid-template-columns:minmax(0,1.4fr) minmax(300px,.95fr)}#view .today-desk>.myon-home-agenda{order:-1}#view .today-desk>.today-routine-column{order:1}.pc-rail{padding:18px 12px}}
+@media(max-width:700px){#view h1{font-size:25px}#view h2{font-size:18px}#view :is(.pad,.oni-dialogue){padding:16px}#view .today-desk{grid-template-columns:minmax(0,1fr);gap:14px}#view .today-view .myon-home-agenda{padding:18px}#view .routine-intro-copy{min-height:190px;padding:20px}#view .routine-intro h2{font-size:18px}#view .myon-home-agenda-row{font-size:15px}#view .oni-hero{padding:17px}#view .oni-workspace{gap:14px}.myone-tab{font-size:13px;min-height:44px}}
+}
