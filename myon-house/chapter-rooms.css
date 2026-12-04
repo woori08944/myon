@@ -1,0 +1,59 @@
+/* Approved chapter styling; existing room artwork, controls and storage stay intact. */
+@media screen {
+:root{--house-type:Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--ink:#263e34;--muted:#657066;--card:#fffdf8;--myline:#e4ded2;--line:#e4ded2}
+body{background:#f7f4ec;color:#263e34;font-family:var(--house-type);line-height:1.6}
+body>header{background:#fffdf8;border-bottom:1px solid #e4ded2;box-shadow:none}
+.brand .word{font-family:var(--house-type);color:#285547;font-size:20px;letter-spacing:.01em}
+button,input,textarea,select{font-family:var(--house-type)}
+button,a,input,textarea,select{outline-offset:3px}
+:is(button,a,input,textarea,select):focus-visible{outline:2px solid #47765d}
+.frame{background:#fffdf8;border:1px solid #e4ded2;border-radius:20px;box-shadow:none}
+.copy{color:#263e34;padding:26px;gap:14px}
+.copy h1,.frame .copy h1{font:700 28px/1.4 var(--house-type);letter-spacing:-.035em}
+.copy .desc{font-size:15px;color:#657066;line-height:1.6}
+.copy .eyebrow{font-size:12px;font-weight:500;letter-spacing:.02em;color:#6e7b6b}
+.copy :is(h2,h3),.furnishing .object-title{font-family:var(--house-type);letter-spacing:-.025em;font-weight:650}
+.copy h2{font-size:20px}.copy h3{font-size:16px}
+.back,.textBtn{font-family:var(--house-type);font-size:14px;color:#315e49;min-height:44px}
+.room{background:#fffdf4ed;color:#2e4c39;border:1px solid #e5e0d3;box-shadow:0 2px 5px #2b3b2517;border-radius:18px;font-family:var(--house-type);font-weight:600;font-size:13px}
+#tabs,body.inside .copy #tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #e4ded2;padding:0;margin:0 0 8px}
+#tabs .tab,body.inside .copy #tabs .tab{min-height:44px;flex:1 1 auto;padding:9px 12px;border:0;border-bottom:2px solid transparent;border-radius:0;background:#fffdf8;color:#596b5f;font:600 14px/1.45 var(--house-type)}
+#tabs .tab[aria-pressed=true],body.inside .copy #tabs .tab[aria-pressed=true]{border-bottom:2px solid #315e49;background:#eaf0e6;color:#244d3c}
+.primary,.copy .controls .primary,.garden-ways .primary,#editor .primary{background:#315e49;color:#fffdf8;border:1px solid #315e49;border-radius:10px;box-shadow:none;font:600 14px/1.5 var(--house-type);min-height:44px;padding:9px 15px}
+.soft,.out,.entry{font-family:var(--house-type);border-color:#e4ded2;border-radius:10px;color:#355442;box-shadow:none}
+.soft{background:#f0f3eb;min-height:44px}
+.entry{padding:13px 4px;border:0;border-bottom:1px solid #e7e2d6;background:transparent;min-height:50px}
+.entry strong{font-size:16px;font-weight:600}.entry small{font-size:13px;color:#657066}
+.record,.attachments,.furnishing{background:#fffdf8;border:1px solid #e4ded2;border-radius:14px;box-shadow:none}
+.furnishing{padding:18px}.furnishing .object-title{font-size:18px}
+.field>span{font-size:14px;font-weight:600}
+input,textarea,select,#editor input:not([type=checkbox]),#editor textarea,#editor select{border-color:#dcded3;border-radius:10px;background:#fffefa;color:#263e34;font-size:16px;line-height:1.65}
+.office-journal{background:#f0f3e8;color:#294d3a;border:1px solid #dce3d4;border-radius:14px;box-shadow:none;padding:20px}
+.office-journal::after{content:none}.office-journal :is(h2,h3,p,strong){color:#294d3a;text-shadow:none}
+.house-entry-actions .house-work-entry,.house-entry-actions .house-mail-entry{border:1px solid #dce3d4;border-radius:14px;box-shadow:none}
+.house-entry-actions .house-work-entry{background:#edf2e7;color:#294d3a}.house-entry-words strong{font-size:21px}.house-entry-words small{font-size:13px}
+.garden-ways button,.garden-doors button{box-shadow:none;border-radius:14px}
+dialog,#editor{border:1px solid #e4ded2;border-radius:22px;background:#fffdf8;color:#263e34;box-shadow:0 16px 48px #233c2d26}
+dialog::backdrop{background:#243e3359;backdrop-filter:blur(2px)}
+#editor .dialog-head{background:#fffdf8;border-bottom:1px solid #e4ded2}
+#editor .share,#editor .attachments{background:#f6f5ed;border-color:#e4ded2;border-radius:12px}
+#mailboxDialog{width:min(620px,calc(100vw - 28px));max-height:calc(90dvh - env(safe-area-inset-top));height:fit-content;padding:22px;overflow:auto}
+#mailboxDialog>header{display:flex;align-items:center;justify-content:space-between;gap:14px;background:transparent;border:0;margin-bottom:14px;padding:0;position:static}
+#mailboxTitle{display:flex;align-items:center;gap:13px;font:700 24px/1.3 var(--house-type);margin:0}
+#mailboxTitle::before{content:'';display:block;flex:none;width:44px;height:58px;background:url('/myon-house/porch-mailbox-7f1652ea4888640c.webp') center/contain no-repeat}
+#mailboxClose{width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:#f0f2e9;color:#355442;font-size:22px}
+#mailboxFilters{display:flex;gap:5px;flex-wrap:wrap;padding:4px;background:#f1f2e9;border-radius:13px;margin-bottom:16px}
+#mailboxFilters .mailbox-filter{flex:1 1 auto;min-height:40px;font:600 13px/1.4 var(--house-type);border:0;border-radius:10px;background:transparent;color:#61705f;padding:9px 8px;white-space:nowrap}
+#mailboxFilters .mailbox-filter[aria-pressed=true]{background:#315e49;color:#fffdf8;box-shadow:none}
+#mailboxItems:empty{display:none}
+#mailboxItems details{padding:14px;border:1px solid #e4ded2;border-radius:13px;background:#fffefa;margin:8px 0}
+#mailboxItems summary{font-weight:600;cursor:pointer;line-height:1.6;overflow-wrap:anywhere}
+#mailboxItems p{white-space:pre-wrap;overflow-wrap:anywhere;color:#657066;font-size:14px}
+#mailboxDialog>p{font-size:14px;color:#657066}
+#mailboxDialog>iframe{display:block;background:transparent;border:0;border-radius:12px}
+#mailboxDialog>iframe[hidden]{display:none}
+.mailbox-oni-note{display:flex;align-items:center;gap:10px;border-top:1px solid #e7e2d6;padding-top:14px;margin-top:14px;color:#657066;font-size:13px}
+.mailbox-oni-note img{width:30px;height:38px;object-fit:contain}
+@media(min-width:701px){body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .frame{display:block;max-width:1060px;margin-inline:auto}body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .frame>.picture{position:relative;aspect-ratio:auto;height:240px;min-height:0;width:100%}body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .copy{padding:26px 32px}body.inside .picture .place-tag{font-size:13px}}
+@media(max-width:700px){.wrap{padding-inline:12px}.copy{padding:18px}.frame .copy h1{font-size:25px}.copy .desc{font-size:14px}.picture.interior{aspect-ratio:1.9}.furnishing{padding:15px}#tabs .tab,body.inside .copy #tabs .tab{font-size:13px;padding:9px 8px}#mailboxDialog{padding:17px;width:calc(100vw - 20px);border-radius:21px}#mailboxTitle{font-size:22px}#mailboxTitle::before{width:35px;height:48px}#mailboxFilters .mailbox-filter{font-size:12px;padding:9px 6px}.house-entry-words strong{font-size:18px}}
+}
