@@ -94,3 +94,158 @@ body{background:var(--canvas);color:var(--ink)}
 @media(min-width:900px){#view .today-desk{grid-template-columns:minmax(0,1.4fr) minmax(300px,.95fr)}#view .today-desk>.myon-home-agenda{order:-1}#view .today-desk>.today-routine-column{order:1}.pc-rail{padding:18px 12px}}
 @media(max-width:700px){#view h1{font-size:25px}#view h2{font-size:18px}#view :is(.pad,.oni-dialogue){padding:16px}#view .today-desk{grid-template-columns:minmax(0,1fr);gap:14px}#view .today-view .myon-home-agenda{padding:18px}#view .routine-intro-copy{min-height:190px;padding:20px}#view .routine-intro h2{font-size:18px}#view .myon-home-agenda-row{font-size:15px}#view .oni-hero{padding:17px}#view .oni-workspace{gap:14px}.myone-tab{font-size:13px;min-height:44px}}
 }
+
+/* Ten approved chapters: content hierarchy and responsive placement. */
+@media screen {
+#view{max-width:1180px}
+#view .today-desk{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.8fr);align-items:start;gap:20px}
+#view .today-desk>.myon-home-agenda{order:0;grid-column:1;grid-row:1}
+#view .today-desk>.today-routine-column{order:0;grid-column:2;grid-row:1}
+#view .today-desk>.routine-intro{grid-column:2;grid-row:1}
+#view .today-view .myon-home-agenda{min-height:260px}
+#view .today-view .myon-home-agenda .section-head{align-items:center}
+#view .today-routine-column{display:grid;gap:14px;min-width:0}
+#view .today-routine-column .myon-home-step{margin:0}
+#view .today-routine-column .routine-intro-copy{min-height:230px}
+#view .oni-workspace{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,.75fr);align-items:start}
+#view .oni-dialogue{display:flex;flex-direction:column;min-width:0;gap:14px}
+#view .oni-dialogue>.oni146{order:0}
+#view .oni-conversation{order:1;max-height:480px;overflow:auto;overscroll-behavior:contain;scroll-padding:12px}
+#view .oni-conversation:empty{display:none}
+#view .oni-composer{order:2;margin:0;border-top:1px solid var(--line);padding-top:14px}
+#view .oni-side{min-width:0;display:grid;gap:14px}
+#view .oni-side-links{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+#view .oni-side-links a{display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid var(--line)}
+#view .oni-side-links a:last-child{border-bottom:0}
+
+/* 03: full month / selected day, with the original Google read and task controls. */
+#view .chapter-calendar-layout{display:grid;grid-template-columns:minmax(320px,1.1fr) minmax(300px,1fr);gap:20px;align-items:start}
+#view .chapter-month{min-width:0}
+#view .chapter-month-controls{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#view .chapter-month-controls h2{flex:1;text-align:center;margin:0;font-size:18px;white-space:nowrap}
+#view .chapter-month-controls .icon-btn{width:44px;height:44px;flex:none;padding:10px;background:transparent;border:0}
+#view .chapter-month-controls .btn{padding:8px 12px}
+#view .chapter-date-picker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;font-size:13px;color:var(--muted)}
+#view .chapter-date-picker input{width:auto;min-height:38px;font-size:14px;padding:5px 8px}
+#view .chapter-weekdays,#view .chapter-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#view .chapter-weekdays{padding:8px 0;border-top:1px solid var(--line);font-size:12px;text-align:center;color:var(--muted)}
+#view .chapter-weekdays>span:first-child{color:#a15750}
+#view .chapter-weekdays>span:last-child{color:#56778d}
+#view .chapter-month-day{display:grid;grid-template-rows:1fr 5px;align-items:center;justify-items:center;min-height:48px;gap:2px;padding:5px 1px;border-radius:9px;position:relative}
+#view .chapter-month-day strong{font-size:15px;font-weight:500;color:inherit}
+#view .chapter-month-day.other-month{color:#879087;background:#faf9f4}
+#view .chapter-month-day[aria-current=date]{background:#315e49;color:#fffdf8;font-weight:700}
+#view .chapter-month-day[aria-current=date] .week-dot{background:#fffdf8}
+#view .chapter-month-day .week-dot{width:4px;height:4px;border-radius:50%;background:#47765d}
+#view .chapter-month-day .week-dot[hidden]{display:none}
+#view .chapter-schedule .schedule-list{margin:0;min-width:0}
+#view .chapter-schedule .schedule-list>.section-head{flex-wrap:wrap}
+#view .chapter-schedule .myon-schedule-tasks{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+#view .chapter-schedule .schedule-foot{margin-top:16px}
+#view .chapter-word{display:grid;gap:16px}
+#view .chapter-word>.heading{margin:0}
+#view .chapter-word-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);gap:4px}
+#view .chapter-word-nav .word-link{padding:10px;min-height:48px;border:0;background:transparent;display:flex;align-items:center;gap:8px;border-radius:0;font-size:14px}
+#view .chapter-word-nav .word-link>svg:last-child{display:none}
+#view .chapter-word-today h2{margin:0 0 12px}
+#view .chapter-word-today .word-link{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:54px;padding:12px 0}
+#view .chapter-word-records .section-head{display:flex;align-items:center;justify-content:space-between}
+#view .chapter-word-records .section-head a{font-size:13px;color:#315e49}
+#view .chapter-word-more{display:flex;gap:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+#view .chapter-word-more .word-link{flex:1;background:transparent;border:0;padding:8px 0;font-size:13px}
+
+/* 04: life, relationships and household share a readable paper surface. */
+#view .people-life-book{padding:0;border:0;background:transparent}
+#view .people-life-book .life-chapter-paper{padding:22px;border:1px solid var(--line)}
+#view .people-life-book .life-chapter-columns{gap:20px;grid-template-columns:minmax(0,1fr) 210px}
+#view .people-life-book .life-chapter-side{background:transparent;border-left:1px solid var(--line);padding:16px}
+#view .life-chapter-paper::before,#view .life-chapter-paper::after{box-shadow:none}
+#view .journal-split{gap:18px;align-items:start}
+#view .journal-split>.panel{border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+#view :is(.people-view,.people-book-content) .line-item{padding:12px 4px;border-radius:0;border-bottom:1px solid var(--line)}
+#view .section-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
+#view .section-tabs a{min-height:44px;padding:10px 14px;border-radius:0;font-size:14px;color:#536a57}
+#view .section-tabs a[aria-current=page]{background:#eaf0e6;border-bottom:2px solid #315e49;color:#244d3c}
+
+/* 05: dated work journal and tools / 06: source files and finished library. */
+#view .work-notes-page{padding:0;background:transparent;border:0}
+#view .work-note-layout{display:block;margin-bottom:18px}
+#view .work-note-desk{padding:0;background:transparent}
+#view .work-note-desk>.heading{padding:0;align-items:center}
+#view .work-note-sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:none;max-width:none;min-height:260px}
+#view .work-note-sheet::before,#view .work-note-sheet::after{content:none}
+#view .work-note-sheet h2{font-family:inherit;font-size:18px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+#view .work-note-entry{padding:14px 0;border-bottom:1px solid var(--line)}
+#view .work-note-turns{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+#view .work-note-archive{padding:20px;background:var(--paper)}
+#view .work-note-query{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+#view .work-note-query .searchbox{flex:1 1 240px;min-width:0}
+#view .work-tools-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#view .work-tools-header{grid-column:1/-1;margin:0}
+#view .work-tools-section{border:1px solid var(--line);padding:20px;border-radius:14px;background:var(--paper)}
+#view .work-tools-section:last-child{grid-column:1/-1}
+#view .work-tools-section h2{font-size:16px;margin:0 0 12px}
+#view .work-tools-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#view .work-tools-links a{display:flex;align-items:center;gap:10px;padding:12px;min-height:52px;border:1px solid var(--line);border-radius:10px;background:#fafaf5;color:#355442;font-size:14px}
+#view .work-tools-links a>span{flex:1;min-width:0;overflow-wrap:anywhere}
+#view :is(.files-body,.files-results,.library144){min-width:0}
+#view .library144-hero{display:block;min-height:0;background:transparent;border:0;padding:0 0 16px;border-radius:0}
+#view .library144-hero h1{margin:0 0 8px}
+#view :is(.library144-toolbar,.library144-filters,.files-filters){gap:8px;flex-wrap:wrap}
+#view .library144 :is(table,th,td){border-color:var(--line);font-size:14px}
+#view .library144 th{color:#657066;background:#f1f3e9;font-weight:600}
+#view .library144 td{padding:12px 10px}
+#view :is(.library144 .searchbox,.files-search){min-width:0;max-width:100%}
+#view .library144-grid{display:block}
+#view .library144-folders{padding:14px 18px;margin-bottom:16px}
+#view .library144-folders>section{display:flex;align-items:flex-start;gap:12px;border:0;padding:8px 0;margin:0;flex-wrap:wrap}
+#view .library144-folders h2{font-size:13px;min-width:88px;margin:8px 0;color:#657066}
+#view .library144-folders nav{display:flex;gap:5px;flex-wrap:wrap;flex:1;min-width:0}
+#view .library144-folders nav a{display:flex;gap:7px;align-items:center;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:transparent;font-size:13px}
+#view .library144-folders nav a[aria-current=page]{background:#eaf0e6;color:#244d3c}
+#view .library144-folders nav a .service-art{width:19px;height:19px}
+#view .library144-location{width:100%;font-size:12px;margin:0}
+#view .library144-list{display:block;border-top:1px solid var(--line)}
+#view .library144-list>li{display:flex;align-items:center;gap:8px;border:0;border-bottom:1px solid var(--line);padding:0;border-radius:0;background:transparent}
+#view .library144-list>li>a{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:13px 4px;border:0;border-radius:0}
+#view .library143-row-text{flex:1;min-width:0}
+#view .library143-row-text strong{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#view .library143-row-text small{font-size:12px;color:var(--muted)}
+#view .library144-list time{white-space:nowrap;color:var(--muted);font-size:12px}
+#view .library144-star{flex:none;min-width:40px;min-height:44px;border:0;background:transparent;color:#617554}
+#view .chapter-reflection{white-space:pre-wrap;line-height:1.8;padding:14px 0;margin:0}
+@media(max-width:900px){
+ #view .chapter-calendar-layout{grid-template-columns:minmax(0,1fr)}
+ #view .people-life-book .life-chapter-columns{grid-template-columns:minmax(0,1fr)}
+ #view .people-life-book .life-chapter-side{border-left:0;border-top:1px solid var(--line)}
+ #view .oni-workspace{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+ #view .today-desk{grid-template-columns:minmax(0,1fr);gap:14px}
+ #view .today-desk>*{grid-column:1!important;grid-row:auto!important;order:0!important}
+ #view .today-view .myon-home-agenda{min-height:0}
+ #view .today-routine-column .routine-intro-copy{min-height:190px}
+ #view .chapter-month{padding:14px}
+ #view .chapter-month-controls{gap:3px}
+ #view .chapter-month-controls h2{font-size:17px}
+ #view .chapter-month-day{min-height:44px}
+ #view .chapter-word-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .chapter-word-nav .word-link{font-size:13px;padding:9px 6px}
+ #view .chapter-word-more{flex-direction:column;gap:4px}
+ #view .people-life-book .life-chapter-paper{padding:16px}
+ #view .work-note-sheet,#view .work-note-archive{padding:16px}
+ #view .work-note-desk>.heading{flex-wrap:wrap}
+ #view .work-tools-page{grid-template-columns:minmax(0,1fr);gap:14px}
+ #view .work-tools-section{padding:16px}
+ #view .work-tools-links{grid-template-columns:minmax(0,1fr)}
+ #view .work-tools-section:last-child{grid-column:auto}
+ #view .library144-folders{padding:12px}
+ #view .library144-folders>section{display:block}
+ #view .library144-folders h2{margin:4px 0 8px}
+ #view .library144-list time{display:none}
+ #view .library144-list>li>a{gap:9px}
+ #view .section-tabs{overflow-x:auto;flex-wrap:nowrap}
+ #view .section-tabs a{white-space:nowrap;padding:10px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#view .work-note-sheet,#view .life-chapter-paper{animation:none;transition:none}}
+}

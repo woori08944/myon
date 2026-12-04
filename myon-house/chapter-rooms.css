@@ -58,3 +58,43 @@ dialog::backdrop{background:#243e3359;backdrop-filter:blur(2px)}
 @media(min-width:701px){body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .frame{display:block;max-width:1060px;margin-inline:auto}body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .frame>.picture{position:relative;aspect-ratio:auto;height:240px;min-height:0;width:100%}body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .copy{padding:26px 32px}body.inside .picture .place-tag{font-size:13px}}
 @media(max-width:700px){.wrap{padding-inline:12px}.copy{padding:18px}.frame .copy h1{font-size:25px}.copy .desc{font-size:14px}.picture.interior{aspect-ratio:1.9}.furnishing{padding:15px}#tabs .tab,body.inside .copy #tabs .tab{font-size:13px;padding:9px 8px}#mailboxDialog{padding:17px;width:calc(100vw - 20px);border-radius:21px}#mailboxTitle{font-size:22px}#mailboxTitle::before{width:35px;height:48px}#mailboxFilters .mailbox-filter{font-size:12px;padding:9px 6px}.house-entry-words strong{font-size:18px}}
 }
+/* 07–10: original room art below the chapter title, then tabs and working content. */
+@media screen {
+.chapter-room-heading{display:flex;align-items:center;gap:16px;padding:16px 24px;border-bottom:1px solid #e4ded2;background:#fffdf8}
+.chapter-room-heading[hidden]{display:none}
+.chapter-room-heading h1{font:650 22px/1.4 var(--house-type);letter-spacing:-.03em;margin:0;flex:1;text-align:center;padding-right:70px;color:#263e34}
+.chapter-room-heading .back{min-width:70px;flex:none;padding:8px 0;margin:0;border:0;background:transparent}
+body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=collab],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .frame{display:block;max-width:980px;margin-inline:auto;overflow:hidden}
+body.inside:is([data-scene=study],[data-scene=prayer],[data-scene=work],[data-scene=collab],[data-scene=living],[data-scene=table],[data-scene=bed]):not([data-reading]):not([data-office=tools]) .frame>.picture{position:relative;height:clamp(170px,25vw,260px);min-height:0;aspect-ratio:auto;width:100%;border-radius:0}
+body.inside .frame>.picture .place-tag{display:none}
+body.inside .copy{padding:22px 26px;gap:14px}
+body.inside .copy>#kicker{display:none}
+body.inside .copy>#desc{margin:0 0 10px;font-size:14px}
+body.inside .copy>#desc:empty{display:none}
+body.inside .copy #tabs{margin:0 0 16px}
+body.inside .copy #tabs .tab{flex:1 1 0;min-width:0;font-size:14px;padding:11px 8px}
+body.inside :is(.furnishing,.record){padding:18px;border-radius:12px;background:#fffdf8}
+body.inside .furnishing .object-title{font-size:16px;margin:0 0 14px}
+body.inside .copy .entry{padding:14px 2px;min-height:52px;border-radius:0}
+body.inside .copy .entry strong{font-size:15px}
+body.inside .copy .entry small{font-size:13px;margin-top:3px;line-height:1.5}
+body.inside .controls{display:flex;gap:10px;flex-wrap:wrap}
+body.inside .controls>.primary{flex:1;min-width:160px}
+body[data-scene=collab] .record{margin-bottom:14px}
+body[data-scene=work] .office-journal{padding:18px;margin-bottom:16px}
+body[data-scene=study] .bookshelf{box-shadow:none;border-color:#e4ded2}
+body[data-scene=living] .television{border:1px solid #e4ded2;border-radius:12px;padding:14px;background:#f2f3e9;box-shadow:none}
+body[data-scene=bed] audio{display:block;width:100%;max-width:100%;margin:12px 0}
+body[data-scene=table] .letter-tray{background:#fffdf8;box-shadow:none}
+body[data-scene=path] .garden-ways,body[data-scene=door] .garden-doors{gap:12px}
+@media(max-width:700px){
+ .chapter-room-heading{padding:12px 16px;gap:8px}
+ .chapter-room-heading h1{font-size:19px;padding-right:54px}
+ .chapter-room-heading .back{min-width:54px;font-size:13px}
+ body.inside .copy{padding:16px}
+ body.inside .copy #tabs{overflow-x:auto;flex-wrap:nowrap;gap:2px}
+ body.inside .copy #tabs .tab{flex:1 0 auto;font-size:13px;padding:10px 8px}
+ body.inside :is(.furnishing,.record){padding:14px}
+ body.inside .copy input,body.inside .copy select,body.inside .copy textarea{max-width:100%;min-width:0}
+}
+}
