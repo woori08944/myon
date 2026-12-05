@@ -28,6 +28,7 @@
       const publicKeyPattern = /^[A-Za-z0-9_-]{342}$/;
       const lifetime = 600000;
       const callback = myonOrigin + location.pathname + '?v=261205-03';
+      const bridge = myonOrigin + location.pathname + '?v=261205-04';
       const rsa = { name: 'RSA-OAEP', hash: 'SHA-256' };
 
       if (location.origin !== myonOrigin) return;
@@ -98,6 +99,7 @@
           const payload = pending.attempt + ':' + (!cancelled && codePattern.test(code) ? code : '');
           const bytes = await crypto.subtle.encrypt(rsa, key, new TextEncoder().encode(payload));
           const url = new URL(allowedPath, hubOrigin);
+          url.searchParams.set('v', '261205-oni-04');
           url.hash = new URLSearchParams({
             [pending.sameTab ? 'oniReturn' : 'oniPopup']: pending.attempt + '.' + encode(new Uint8Array(bytes))
           }).toString();
@@ -181,7 +183,7 @@
             const at = Date.now();
             sessionStorage.setItem(attemptKey, JSON.stringify({ attempt, verifier, privateKey, at }));
             expiresAt = at + lifetime;
-            const url = new URL(callback);
+            const url = new URL(bridge);
             const hash = new URLSearchParams({ connect: attempt, challenge: encode(new Uint8Array(digest)), key: n });
             url.hash = hash.toString();
             newTab.href = url.href;
@@ -261,7 +263,7 @@
           customized.textContent = source.replace(topOnly, '');
           if (/<\/script/i.test(customized.textContent)) throw Error('온이 스크립트 형식을 확인해 주세요.');
           entry.before(customized);
-          const entryUrl = new URL(callback);
+          const entryUrl = new URL(bridge);
           if (returned.code) entryUrl.searchParams.set('code', returned.code);
           entryUrl.hash = 'oni';
           history.replaceState(null, '', entryUrl.href);
