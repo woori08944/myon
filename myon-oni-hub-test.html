@@ -28,7 +28,7 @@
       const publicKeyPattern = /^[A-Za-z0-9_-]{342}$/;
       const lifetime = 600000;
       const callback = myonOrigin + location.pathname + '?v=261205-03';
-      const bridge = myonOrigin + location.pathname + '?v=261205-04';
+      const bridge = myonOrigin + location.pathname + '?v=261205-05';
       const rsa = { name: 'RSA-OAEP', hash: 'SHA-256' };
 
       if (location.origin !== myonOrigin) return;
@@ -99,7 +99,7 @@
           const payload = pending.attempt + ':' + (!cancelled && codePattern.test(code) ? code : '');
           const bytes = await crypto.subtle.encrypt(rsa, key, new TextEncoder().encode(payload));
           const url = new URL(allowedPath, hubOrigin);
-          url.searchParams.set('v', '261205-oni-04');
+          url.searchParams.set('v', '261205-oni-05');
           url.hash = new URLSearchParams({
             [pending.sameTab ? 'oniReturn' : 'oniPopup']: pending.attempt + '.' + encode(new Uint8Array(bytes))
           }).toString();
@@ -137,38 +137,8 @@
       }
 
       function offerLogin(report, message) {
-        const prompt = document.createElement('section');
-        prompt.id = 'myon-oni-connect';
-        const feedback = document.createElement('p');
-        feedback.setAttribute('role', 'status');
-        feedback.textContent = message || '마이온 계정을 확인하면 온이와 대화할 수 있어요.';
-        const newTab = document.createElement('a');
-        newTab.textContent = 'Google 계정 연결';
-        newTab.target = '_blank';
-        newTab.rel = 'opener';
-        const currentTab = document.createElement('a');
-        currentTab.textContent = '이 탭에서 연결';
-        currentTab.target = '_top';
-        const actions = document.createElement('div');
-        actions.append(newTab, currentTab);
-        prompt.append(feedback, actions);
-        const style = document.createElement('style');
-        style.textContent = `
-          body:has(>#myon-oni-connect)>:not(#myon-oni-connect){display:none!important}
-          body:has(>#myon-oni-connect){margin:0!important;background:#fffdf8!important;color:#244637;font:14px/1.45 system-ui,sans-serif}
-          #myon-oni-connect{box-sizing:border-box;padding:12px 14px}
-          #myon-oni-connect p{margin:0 0 8px}
-          #myon-oni-connect div{display:flex;gap:4px 8px;flex-wrap:wrap}
-          #myon-oni-connect a{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 9px;color:#315e49;font:inherit}
-          #myon-oni-connect a:first-child{border-radius:8px;background:#315e49;color:white;text-decoration:none}
-          #myon-oni-connect a:not([href]){opacity:.55;pointer-events:none}
-        `;
-        document.head.append(style);
-        document.body.append(prompt);
-        report('signin');
+        report('signin', { message: message || '마이온 계정을 확인하면 온이와 대화할 수 있어요.' });
 
-        let expiresAt = 0;
-        let waiting;
         async function prepare() {
           try {
             const attempt = crypto.randomUUID();
@@ -182,39 +152,10 @@
             ]);
             const at = Date.now();
             sessionStorage.setItem(attemptKey, JSON.stringify({ attempt, verifier, privateKey, at }));
-            expiresAt = at + lifetime;
-            const url = new URL(bridge);
-            const hash = new URLSearchParams({ connect: attempt, challenge: encode(new Uint8Array(digest)), key: n });
-            url.hash = hash.toString();
-            newTab.href = url.href;
-            hash.set('tab', 'current');
-            url.hash = hash.toString();
-            currentTab.href = url.href;
-            report('attempt', { attempt });
+            report('attempt', { attempt, challenge: encode(new Uint8Array(digest)), publicKey: n, at });
           } catch {
-            feedback.textContent = '이 브라우저에서 계정 연결을 준비하지 못했어요. 브라우저에서 설계사허브 TEST를 다시 열어 주세요.';
+            report('signin', { message: '계정 연결을 준비하지 못했어요. 온이를 다시 열어 주세요.', retry: true });
           }
-        }
-        for (const link of [newTab, currentTab]) {
-          link.addEventListener('click', event => {
-            if (Date.now() >= expiresAt) {
-              event.preventDefault();
-              newTab.removeAttribute('href');
-              currentTab.removeAttribute('href');
-              feedback.textContent = '로그인 연결을 갱신했어요. 잠시 뒤 다시 눌러 주세요.';
-              void prepare();
-              return;
-            }
-            const attempt = read(attemptKey)?.attempt;
-            if (attempt) report('attempt', { attempt });
-            clearTimeout(waiting);
-            if (link === newTab) {
-              feedback.textContent = '새 탭의 Google 화면에서 로그인해 주세요.';
-              waiting = setTimeout(() => {
-                feedback.textContent = '새 탭을 닫았거나 연결이 멈췄다면 ‘이 탭에서 연결’을 눌러 주세요.';
-              }, 9000);
-            }
-          });
         }
         void prepare();
       }
