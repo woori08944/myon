@@ -28,7 +28,7 @@
       const publicKeyPattern = /^[A-Za-z0-9_-]{342}$/;
       const lifetime = 600000;
       const callback = myonOrigin + location.pathname + '?v=261205-03';
-      const bridge = myonOrigin + location.pathname + '?v=261205-05';
+      const bridge = myonOrigin + location.pathname + '?v=261205-06';
       const rsa = { name: 'RSA-OAEP', hash: 'SHA-256' };
 
       if (location.origin !== myonOrigin) return;
@@ -99,7 +99,7 @@
           const payload = pending.attempt + ':' + (!cancelled && codePattern.test(code) ? code : '');
           const bytes = await crypto.subtle.encrypt(rsa, key, new TextEncoder().encode(payload));
           const url = new URL(allowedPath, hubOrigin);
-          url.searchParams.set('v', '261205-oni-05');
+          url.searchParams.set('v', '261205-oni-06');
           url.hash = new URLSearchParams({
             [pending.sameTab ? 'oniReturn' : 'oniPopup']: pending.attempt + '.' + encode(new Uint8Array(bytes))
           }).toString();
@@ -136,23 +136,27 @@
         }
       }
 
-      function offerLogin(report, message) {
+      function offerLogin(report, message, pendingAttempt) {
         report('signin', { message: message || '마이온 계정을 확인하면 온이와 대화할 수 있어요.' });
 
         async function prepare() {
           try {
-            const attempt = crypto.randomUUID();
-            const verifier = encode(crypto.getRandomValues(new Uint8Array(48)));
-            const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-            const keys = await crypto.subtle.generateKey({
-              ...rsa, modulusLength: 2048, publicExponent: Uint8Array.of(1, 0, 1)
-            }, true, ['encrypt', 'decrypt']);
-            const [{ n }, privateKey] = await Promise.all([
-              crypto.subtle.exportKey('jwk', keys.publicKey), crypto.subtle.exportKey('jwk', keys.privateKey)
-            ]);
-            const at = Date.now();
-            sessionStorage.setItem(attemptKey, JSON.stringify({ attempt, verifier, privateKey, at }));
-            report('attempt', { attempt, challenge: encode(new Uint8Array(digest)), publicKey: n, at });
+            let saved = read(attemptKey);
+            if (!ticket.test(pendingAttempt) || saved?.attempt !== pendingAttempt || !fresh(saved) ||
+                !publicKeyPattern.test(saved.privateKey?.n) || !/^[A-Za-z0-9_-]{64}$/.test(saved.verifier)) {
+              const keys = await crypto.subtle.generateKey({
+                ...rsa, modulusLength: 2048, publicExponent: Uint8Array.of(1, 0, 1)
+              }, true, ['encrypt', 'decrypt']);
+              saved = {
+                attempt: crypto.randomUUID(), verifier: encode(crypto.getRandomValues(new Uint8Array(48))),
+                privateKey: await crypto.subtle.exportKey('jwk', keys.privateKey), at: Date.now()
+              };
+              sessionStorage.setItem(attemptKey, JSON.stringify(saved));
+            }
+            const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(saved.verifier));
+            report('attempt', {
+              attempt: saved.attempt, challenge: encode(new Uint8Array(digest)), publicKey: saved.privateKey.n, at: saved.at
+            });
           } catch {
             report('signin', { message: '계정 연결을 준비하지 못했어요. 온이를 다시 열어 주세요.', retry: true });
           }
@@ -231,7 +235,7 @@
               loginOffered = true;
               observer.disconnect();
               const gateStatus = document.getElementById('status')?.textContent?.trim();
-              offerLogin(report, returned.message || gateStatus);
+              offerLogin(report, returned.message || gateStatus, data.pending);
             }
           }
 
