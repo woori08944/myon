@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
   <title>마이온 온이 · TEST</title>
 </head>
 <body>
@@ -14,210 +15,223 @@
 
       const hubOrigin = 'https://admin.wdwave.kr';
       const myonOrigin = 'https://myon.wdwave.kr';
-      const channel = 'myon-oni-workspace-test';
       const allowedPath = '/wd-insurance-hub-test.html';
+      const type = 'myon-oni-workspace-test';
       const authBase = 'https://rwzktbohidfjhmykqjjq.supabase.co/auth/v1';
       const scopes = 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events.readonly https://www.googleapis.com/auth/tasks.readonly';
       const flowKey = 'myon147.home-flow';
-      const popupKey = 'myon-oni-hub-login';
-      const ticketPattern = /^[a-f0-9-]{36}$/;
+      const attemptKey = 'myon-oni-hub-test-attempt';
+      const loginKey = 'myon-oni-hub-test-login';
+      const ticket = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+      const codePattern = /^[A-Za-z0-9._~-]{1,128}$/;
+      const sealedCode = /^[A-Za-z0-9_-]{342}$/;
+      const publicKeyPattern = /^[A-Za-z0-9_-]{342}$/;
+      const lifetime = 600000;
       const callback = myonOrigin + location.pathname + '?v=261205-03';
-      const returnKey = 'myon-oni-hub-return';
-      const hubReturn = hubOrigin + allowedPath + '?v=261205-oni-03&oniReturn=1';
-      const validCode = value => typeof value === 'string' && value.length > 0 && value.length <= 512;
-      function readSession(key) {
-        try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; }
-      }
-      function rememberFlow(attempt, verifier) {
-        sessionStorage.setItem(flowKey, JSON.stringify({ attempt, verifier, created: Date.now(), route: '#oni', gateEntry: false }));
-      }
-      function matchesFlow(attempt) {
-        const flow = readSession(flowKey);
-        return flow?.attempt === attempt && Number.isFinite(flow.created) && Date.now() - flow.created < 600000;
-      }
+      const rsa = { name: 'RSA-OAEP', hash: 'SHA-256' };
+
       if (location.origin !== myonOrigin) return;
       if (parent === window) {
-        runLoginTab();
-        return;
+        void runLoginTab();
+      } else if (parent === top) {
+        window.addEventListener('message', connect);
       }
-      if (parent !== top) return;
 
-      function runLoginTab() {
+      function read(key) {
+        try { return JSON.parse(sessionStorage.getItem(key) || 'null'); } catch { return null; }
+      }
+      function fresh(value) {
+        return Number.isFinite(value?.at) && Date.now() >= value.at && Date.now() - value.at < lifetime;
+      }
+      function encode(bytes) {
+        return btoa(String.fromCharCode(...bytes)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+      }
+      function decode(string) {
+        return Uint8Array.from(atob(string.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
+      }
+
+      // OAuth starts and returns in the same top-level tab. The embedded tab owns the verifier.
+      async function runLoginTab() {
         const status = document.querySelector('[role="status"]');
         const args = new URLSearchParams(location.search);
-        const attempt = args.get('connect');
-        const challenge = args.get('challenge');
-        if (ticketPattern.test(attempt) && /^[A-Za-z0-9_-]{43}$/.test(challenge)) {
-          const sameTab = args.get('sameTab') === '1';
-          if (sameTab && !matchesFlow(attempt)) {
-            status.textContent = '설계사허브에서 다시 온이의 방을 열어 주세요.';
+        const params = new URLSearchParams(location.hash.slice(1));
+        const attempt = params.get('connect');
+        const challenge = params.get('challenge');
+        const publicKey = params.get('key');
+        if (attempt !== null) {
+          history.replaceState(null, '', location.pathname);
+          if (!ticket.test(attempt) || !/^[A-Za-z0-9_-]{43}$/.test(challenge) || !publicKeyPattern.test(publicKey)) {
+            showReturnLink('설계사허브에서 계정 연결을 다시 시작해 주세요.');
             return;
           }
-          sessionStorage.setItem(popupKey, JSON.stringify({ attempt, sameTab, started: Date.now() }));
-          const authorize = new URL(authBase + '/authorize');
-          authorize.search = new URLSearchParams({
-            provider: 'google',
-            redirect_to: callback,
-            code_challenge: challenge,
-            code_challenge_method: 's256',
-            scopes
-          });
-          location.replace(authorize.href);
+          try {
+            sessionStorage.setItem(loginKey, JSON.stringify({
+              attempt, publicKey, sameTab: params.get('tab') === 'current', at: Date.now()
+            }));
+            const authorize = new URL(authBase + '/authorize');
+            authorize.search = new URLSearchParams({
+              provider: 'google', redirect_to: callback, code_challenge: challenge,
+              code_challenge_method: 's256', scopes, prompt: 'select_account'
+            });
+            location.replace(authorize.href);
+          } catch {
+            showReturnLink('Google 로그인을 시작하지 못했어요. 설계사허브에서 다시 연결해 주세요.');
+          }
           return;
         }
 
-        const pending = readSession(popupKey);
-        if (!pending || !ticketPattern.test(pending.attempt) ||
-            !Number.isFinite(pending.started) || Date.now() - pending.started > 600000) {
-          status.textContent = '설계사허브 TEST 안에서 온이를 열어 주세요.';
-          return;
-        }
-
-        history.replaceState(null, '', location.pathname);
-        sessionStorage.removeItem(popupKey);
+        const pending = read(loginKey);
         const code = args.get('code');
-        if (pending.sameTab && matchesFlow(pending.attempt)) {
-          sessionStorage.setItem(returnKey, JSON.stringify({
-            attempt: pending.attempt, code: validCode(code) ? code : null
-          }));
-          location.replace(hubReturn);
+        const cancelled = args.has('error') || params.has('error');
+        if (code !== null || cancelled) history.replaceState(null, '', location.pathname);
+        if (!fresh(pending) || !ticket.test(pending.attempt) || !publicKeyPattern.test(pending.publicKey) ||
+            (code === null && !cancelled)) {
+          showReturnLink(code !== null || cancelled ? '로그인을 시작한 탭에서 다시 연결해 주세요.' : '설계사허브 TEST에서 온이를 열어 주세요.');
           return;
         }
-        const message = {
-          type: popupKey,
-          attempt: pending.attempt,
-          ...(validCode(code) ? { code } : { failed: true })
-        };
-        const relay = new BroadcastChannel(popupKey + ':' + pending.attempt);
-        const send = () => {
-          relay.postMessage(message);
-          window.opener?.postMessage(message, myonOrigin);
-        };
-        const repeats = setInterval(send, 500);
-        function stop() { clearInterval(repeats); relay.close(); }
-        relay.addEventListener('message', event => {
-          if (event.data?.accepted === pending.attempt) { stop(); window.close(); }
-        });
-        setTimeout(stop, 20000);
-        send();
-        status.textContent = '온이의 방을 열고 있어요. 이 탭이 닫히면 설계사허브를 확인해 주세요.';
+        sessionStorage.removeItem(loginKey);
+        status.textContent = '온이에게 연결 결과를 전달하고 있어요.';
+        try {
+          const key = await crypto.subtle.importKey('jwk', {
+            kty: 'RSA', n: pending.publicKey, e: 'AQAB', alg: 'RSA-OAEP-256', ext: true
+          }, rsa, false, ['encrypt']);
+          const payload = pending.attempt + ':' + (!cancelled && codePattern.test(code) ? code : '');
+          const bytes = await crypto.subtle.encrypt(rsa, key, new TextEncoder().encode(payload));
+          const url = new URL(allowedPath, hubOrigin);
+          url.hash = new URLSearchParams({
+            [pending.sameTab ? 'oniReturn' : 'oniPopup']: pending.attempt + '.' + encode(new Uint8Array(bytes))
+          }).toString();
+          location.replace(url.href);
+        } catch {
+          showReturnLink('연결 결과를 전달하지 못했어요. 설계사허브에서 다시 연결해 주세요.');
+        }
+        function showReturnLink(message) {
+          status.textContent = message;
+          const back = document.createElement('a');
+          back.href = hubOrigin + allowedPath;
+          back.textContent = '설계사허브 TEST 열기';
+          document.body.append(back);
+        }
       }
 
-      function offerLogin(report, cancelled) {
+      async function consumeReturn(returned) {
+        if (!returned || !ticket.test(returned.attempt) || !sealedCode.test(returned.packet)) return {};
+        const pending = read(attemptKey);
+        if (!fresh(pending) || pending.attempt !== returned.attempt) return { message: '이 탭에서 계정 연결을 다시 시작해 주세요.' };
+        try {
+          const key = await crypto.subtle.importKey('jwk', pending.privateKey, rsa, false, ['decrypt']);
+          const bytes = await crypto.subtle.decrypt(rsa, key, decode(returned.packet));
+          const [attempt, code, extra] = new TextDecoder().decode(bytes).split(':');
+          if (attempt !== pending.attempt || extra !== undefined || (code && !codePattern.test(code))) throw Error();
+          sessionStorage.removeItem(attemptKey);
+          if (!code) return { message: 'Google 로그인이 취소됐어요. 다시 연결할 수 있어요.' };
+          sessionStorage.setItem(flowKey, JSON.stringify({
+            verifier: pending.verifier, created: pending.at, route: '#oni', gateEntry: false
+          }));
+          return { code };
+        } catch {
+          return { message: '계정 연결을 마치지 못했어요. 다시 연결해 주세요.' };
+        }
+      }
+
+      function offerLogin(report, message) {
         const prompt = document.createElement('section');
         prompt.id = 'myon-oni-connect';
-        const help = document.createElement('p');
-        help.textContent = '기존 온이의 학습 내용을 열려면 마이온 계정을 확인해 주세요.';
+        const feedback = document.createElement('p');
+        feedback.setAttribute('role', 'status');
+        feedback.textContent = message || '마이온 계정을 확인하면 온이와 대화할 수 있어요.';
         const newTab = document.createElement('a');
-        newTab.textContent = '마이온 계정 연결';
+        newTab.textContent = 'Google 계정 연결';
         newTab.target = '_blank';
         newTab.rel = 'opener';
         const currentTab = document.createElement('a');
-        currentTab.textContent = '새 탭이 안 열리면 이 탭에서 연결';
+        currentTab.textContent = '이 탭에서 연결';
         currentTab.target = '_top';
-        const feedback = document.createElement('p');
-        feedback.setAttribute('role', 'status');
-        if (cancelled) feedback.textContent = '로그인이 취소됐어요. 다시 연결할 수 있어요.';
-        prompt.append(help, newTab, currentTab, feedback);
+        const actions = document.createElement('div');
+        actions.append(newTab, currentTab);
+        prompt.append(feedback, actions);
         const style = document.createElement('style');
-        style.textContent = 'body:has(> #myon-oni-connect)>:not(#myon-oni-connect){display:none!important}body:has(> #myon-oni-connect){margin:0!important;background:#fffdf7!important;color:#244637;font:15px/1.5 system-ui,sans-serif}#myon-oni-connect{padding:12px 14px}#myon-oni-connect p{margin:0 0 8px}#myon-oni-connect a{box-sizing:border-box;display:flex;align-items:center;width:fit-content;min-height:44px;padding:0 12px;font:inherit}#myon-oni-connect a:first-of-type{border-radius:8px;background:#315e49;color:white;text-decoration:none}#myon-oni-connect a:not([href]){opacity:.55}#myon-oni-connect p[role=status]{margin:4px 0 0}#myon-oni-connect p[role=status]:empty{display:none}';
+        style.textContent = `
+          body:has(>#myon-oni-connect)>:not(#myon-oni-connect){display:none!important}
+          body:has(>#myon-oni-connect){margin:0!important;background:#fffdf8!important;color:#244637;font:14px/1.45 system-ui,sans-serif}
+          #myon-oni-connect{box-sizing:border-box;padding:12px 14px}
+          #myon-oni-connect p{margin:0 0 8px}
+          #myon-oni-connect div{display:flex;gap:4px 8px;flex-wrap:wrap}
+          #myon-oni-connect a{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 9px;color:#315e49;font:inherit}
+          #myon-oni-connect a:first-child{border-radius:8px;background:#315e49;color:white;text-decoration:none}
+          #myon-oni-connect a:not([href]){opacity:.55;pointer-events:none}
+        `;
         document.head.append(style);
         document.body.append(prompt);
         report('signin');
 
-        const encode = bytes => btoa(String.fromCharCode(...bytes))
-          .replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
-        let prepared;
-        let cleanup = () => {};
-
+        let expiresAt = 0;
+        let waiting;
         async function prepare() {
-          newTab.removeAttribute('href');
-          currentTab.removeAttribute('href');
           try {
             const attempt = crypto.randomUUID();
             const verifier = encode(crypto.getRandomValues(new Uint8Array(48)));
             const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+            const keys = await crypto.subtle.generateKey({
+              ...rsa, modulusLength: 2048, publicExponent: Uint8Array.of(1, 0, 1)
+            }, true, ['encrypt', 'decrypt']);
+            const [{ n }, privateKey] = await Promise.all([
+              crypto.subtle.exportKey('jwk', keys.publicKey), crypto.subtle.exportKey('jwk', keys.privateKey)
+            ]);
+            const at = Date.now();
+            sessionStorage.setItem(attemptKey, JSON.stringify({ attempt, verifier, privateKey, at }));
+            expiresAt = at + lifetime;
             const url = new URL(callback);
-            url.searchParams.set('connect', attempt);
-            url.searchParams.set('challenge', encode(new Uint8Array(digest)));
-            prepared = { attempt, verifier };
+            const hash = new URLSearchParams({ connect: attempt, challenge: encode(new Uint8Array(digest)), key: n });
+            url.hash = hash.toString();
             newTab.href = url.href;
-            url.searchParams.set('sameTab', '1');
+            hash.set('tab', 'current');
+            url.hash = hash.toString();
             currentTab.href = url.href;
+            report('attempt', { attempt });
           } catch {
-            feedback.textContent = '계정 연결을 준비하지 못했어요. 온이의 방을 다시 열어 주세요.';
+            feedback.textContent = '이 브라우저에서 계정 연결을 준비하지 못했어요. 브라우저에서 설계사허브 TEST를 다시 열어 주세요.';
           }
         }
-
-        newTab.addEventListener('click', event => {
-          if (!prepared || !newTab.hasAttribute('href')) { event.preventDefault(); return; }
-          cleanup();
-          const { attempt, verifier } = prepared;
-          const relay = new BroadcastChannel(popupKey + ':' + attempt);
-          function stop() {
-            clearTimeout(guide);
-            clearTimeout(deadline);
-            relay.close();
-            window.removeEventListener('message', receiveFromTab);
-          }
-          cleanup = stop;
-          feedback.textContent = '열린 Google 화면에서 로그인하면 여기로 돌아옵니다.';
-          const guide = setTimeout(() => {
-            feedback.textContent = 'Google 화면이 열리지 않았다면 위의 ‘이 탭에서 연결’을 눌러 주세요.';
-          }, 9000);
-          const deadline = setTimeout(() => {
-            stop();
-            feedback.textContent = '연결 시간이 지났어요. 다시 연결해 주세요.';
-            void prepare();
-          }, 600000);
-
-          function receive(data) {
-            if (data?.type !== popupKey || data.attempt !== attempt) return;
-            relay.postMessage({ accepted: attempt });
-            stop();
-            if (!validCode(data.code)) {
-              feedback.textContent = '로그인이 취소됐어요. 다시 연결할 수 있어요.';
+        for (const link of [newTab, currentTab]) {
+          link.addEventListener('click', event => {
+            if (Date.now() >= expiresAt) {
+              event.preventDefault();
+              newTab.removeAttribute('href');
+              currentTab.removeAttribute('href');
+              feedback.textContent = '로그인 연결을 갱신했어요. 잠시 뒤 다시 눌러 주세요.';
               void prepare();
               return;
             }
-            rememberFlow(attempt, verifier);
-            const returned = new URL(callback);
-            returned.searchParams.set('code', data.code);
-            location.replace(returned.href);
-          }
-          function receiveFromTab(event) {
-            if (event.origin === myonOrigin && event.source && event.source !== window) receive(event.data);
-          }
-          relay.addEventListener('message', event => receive(event.data));
-          window.addEventListener('message', receiveFromTab);
-        });
-
-        currentTab.addEventListener('click', event => {
-          if (!prepared || !currentTab.hasAttribute('href')) { event.preventDefault(); return; }
-          cleanup();
-          rememberFlow(prepared.attempt, prepared.verifier);
-        });
-        window.addEventListener('pagehide', () => cleanup(), { once: true });
+            const attempt = read(attemptKey)?.attempt;
+            if (attempt) report('attempt', { attempt });
+            clearTimeout(waiting);
+            if (link === newTab) {
+              feedback.textContent = '새 탭의 Google 화면에서 로그인해 주세요.';
+              waiting = setTimeout(() => {
+                feedback.textContent = '새 탭을 닫았거나 연결이 멈췄다면 ‘이 탭에서 연결’을 눌러 주세요.';
+              }, 9000);
+            }
+          });
+        }
         void prepare();
       }
 
-      window.addEventListener('message', connect);
       async function connect(event) {
         const { data } = event;
         if (event.origin !== hubOrigin || event.source !== parent ||
-            data?.type !== channel || data.kind !== 'connect' || data.path !== allowedPath ||
-            !/^[a-f0-9-]{36}$/.test(data.id)) return;
+            data?.type !== type || data.kind !== 'connect' || data.path !== allowedPath ||
+            !ticket.test(data.id)) return;
         window.removeEventListener('message', connect);
-
-        let lastState;
-        function report(state) {
-          if (state === lastState) return;
-          lastState = state;
-          parent.postMessage({ type: channel, kind: state, id: data.id }, hubOrigin);
+        function report(kind, details = {}) {
+          parent.postMessage({ type, kind, id: data.id, ...details }, hubOrigin);
         }
         report('loading');
 
         try {
+          const returned = await consumeReturn(data.returned);
+          if (data.returned) report('return-consumed');
+
           const home = await fetch('/', { signal: AbortSignal.timeout(20000) });
           if (!home.ok) throw Error('마이온 입구를 확인해 주세요.');
           const shell = new DOMParser().parseFromString(await home.text(), 'text/html');
@@ -234,8 +248,7 @@
             }
           }
           const response = await fetch(companion.getAttribute('src'), {
-            integrity: companion.integrity,
-            signal: AbortSignal.timeout(20000)
+            integrity: companion.integrity, signal: AbortSignal.timeout(20000)
           });
           if (!response.ok) throw Error('온이 릴리스를 확인해 주세요.');
           const source = await response.text();
@@ -243,18 +256,13 @@
           if (source.indexOf(topOnly) === -1 || source.indexOf(topOnly) !== source.lastIndexOf(topOnly)) {
             throw Error('온이의 실행 조건이 바뀌었어요.');
           }
-
           companion.remove();
           const customized = shell.createElement('script');
           customized.textContent = source.replace(topOnly, '');
           if (/<\/script/i.test(customized.textContent)) throw Error('온이 스크립트 형식을 확인해 주세요.');
           entry.before(customized);
           const entryUrl = new URL(callback);
-          const resumed = readSession(returnKey);
-          if (resumed) sessionStorage.removeItem(returnKey);
-          const returning = resumed && matchesFlow(resumed.attempt);
-          const code = new URLSearchParams(location.search).get('code') || (returning && resumed.code);
-          if (validCode(code)) entryUrl.searchParams.set('code', code);
+          if (returned.code) entryUrl.searchParams.set('code', returned.code);
           entryUrl.hash = 'oni';
           history.replaceState(null, '', entryUrl.href);
 
@@ -262,27 +270,25 @@
           let loginOffered = false;
           const observer = new MutationObserver(inspect);
           observer.observe(document, {
-            subtree: true,
-            childList: true,
-            attributes: true,
+            subtree: true, childList: true, attributes: true,
             attributeFilter: ['data-desk', 'hidden', 'inert', 'disabled']
           });
 
           function inspect() {
             const launcher = document.querySelector('#oniDock[data-desk] #oniFab');
-            if (window.myonVerifiedOwner && launcher && !launcher.closest('[hidden],[inert]')) {
-              report('ready');
-              if (!opened) {
-                opened = true;
-                launcher.click();
-              }
+            const sheet = document.querySelector('#oniDeskSheet');
+            if (!opened && window.myonVerifiedOwner && launcher && sheet && !launcher.closest('[hidden],[inert]')) {
+              opened = true;
+              observer.disconnect();
+              mountConversation(launcher, sheet, report, data.id);
               return;
             }
             const signin = document.getElementById('signin');
             if (!loginOffered && signin && !signin.disabled && !signin.hidden && !signin.closest('[hidden]')) {
               loginOffered = true;
-              signin.disabled = true;
-              offerLogin(report, returning && !validCode(code));
+              observer.disconnect();
+              const gateStatus = document.getElementById('status')?.textContent?.trim();
+              offerLogin(report, returned.message || gateStatus);
             }
           }
 
@@ -294,6 +300,34 @@
           if (status) status.textContent = '마이온에서 온이를 불러오지 못했어요.';
           report('error');
         }
+      }
+
+      function mountConversation(launcher, sheet, report, id) {
+        const style = document.createElement('style');
+        style.textContent = `
+          html,body{margin:0!important;background:#fffdf8!important;overflow:hidden!important}
+          body{visibility:hidden}
+          #oniDock #oniDeskSheet{visibility:visible;box-sizing:border-box;inset:0!important;margin:0!important;width:100%!important;max-width:none!important;height:100%!important;max-height:100%!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:8px 12px 12px!important;overscroll-behavior:contain}
+          #oniDock #oniDeskSheet::backdrop{background:transparent;backdrop-filter:none}
+          #oniDeskSheet :is(.od-head,.od-section,.od-people,.od-connections,.od-tools,.od-suggestions,form .plus){display:none!important}
+          #oniDock #oniDeskSheet form{width:100%;margin:0 0 6px}
+          #oniDock #oniDeskSheet :is(form input,form .send){min-height:44px}
+        `;
+        document.head.append(style);
+        function open() { if (!sheet.open && window.myonVerifiedOwner) launcher.click(); }
+        open();
+        if (!sheet.open) { report('error'); return; }
+
+        sheet.addEventListener('close', () => report('close'));
+        window.addEventListener('message', event => {
+          if (event.origin === hubOrigin && event.source === parent && event.data?.type === type &&
+              event.data.id === id && event.data.path === allowedPath && event.data.kind === 'show') open();
+        });
+        window.addEventListener('myon-leaving-account', () => {
+          sheet.close();
+          report('error');
+        }, { once: true });
+        report('ready');
       }
     })();
   </script>
