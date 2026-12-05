@@ -120,6 +120,11 @@ body{background:var(--canvas);color:var(--ink)}
 
 /* 03: full month / selected day, with the original Google read and task controls. */
 #view .chapter-calendar-layout{display:grid;grid-template-columns:minmax(320px,1.1fr) minmax(300px,1fr);gap:20px;align-items:start}
+#view .chapter-schedule-desktop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);gap:20px;align-items:start;max-width:none}
+#view .chapter-schedule-desktop>.calendar-desk{min-width:0;margin-bottom:0}
+#view .chapter-schedule-desktop .week-day{background:transparent}
+#view .chapter-schedule-desktop .week-day[aria-current=date]{background:#e1eddf;color:#245442}
+@media(max-width:900px){#view .chapter-schedule-desktop{grid-template-columns:minmax(0,1fr)}}
 #view .chapter-month{min-width:0}
 #view .chapter-month-controls{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 #view .chapter-month-controls h2{flex:1;text-align:center;margin:0;font-size:18px;white-space:nowrap}

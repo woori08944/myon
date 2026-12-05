@@ -79,3 +79,45 @@ test('Google read range follows visible month while Today keeps its original wee
  context.schedule=false;context.myonMountAgenda();
  assert.deepEqual(calls,[['2026-11-29','2027-01-02',false],['2026-11-30','2026-12-06',false]]);
 });
+
+test('desktop restores the original weekly desk and keeps the live agenda in order',()=>{
+ context.matchMedia=()=>({matches:false});
+ context.sceneArt86=kind=>'<div data-original-scene="'+kind+'"></div>';
+ context.sceneHeading86=(title,kicker)=>'<header>'+kicker+'<h1>'+title+'</h1></header>';
+ const html=context.schedulePage('2026-12-04');
+ assert.match(html,/chapter-schedule-desktop"><div class="calendar-desk scene86"/);
+ assert.match(html,/data-original-scene="calendar"/);
+ assert.match(html,/오늘에 마음을 담는 시간<h1>일정과 할 일<\/h1>/);
+ assert.equal((html.match(/data-myon-week-day=/g)||[]).length,7);
+ assert.match(html,/data-range-start="2026-11-30" data-range-end="2026-12-06"/);
+ assert.match(html,/data-myon-week-day="2026-11-30"[^>]*><span>월<\/span><strong>30/);
+ assert.match(html,/aria-current="date" data-myon-week-day="2026-12-04"/);
+ assert.match(html,/data-myon-week-day="2026-12-06"[^>]*><span>일<\/span><strong>6/);
+ assert.match(html,/id="schedule-date" value="2026-12-04"/);
+ assert.match(html,/<\/nav><\/section><\/div><section id="today-plans"/);
+ const originalOrder=['data-myon-calendar-rows','id="original-checks"','data-myon-task-rows','schedule-foot'];
+ assert.ok(originalOrder.every((key,i)=>i===0||html.indexOf(key)>html.indexOf(originalOrder[i-1])));
+ assert.doesNotMatch(context.schedulePage('2026-12-05'),/id="original-checks"/);
+ assert.match(html,/data-action="new-task" data-id="2026-12-04"/);
+ assert.match(html,/data-myon-agenda="add-task"/);
+ const calls=[];
+ context.schedule=true;
+ context.view={querySelector:selector=>{
+  assert.match(selector,/\.chapter-week/);
+  return {dataset:{rangeStart:'2026-11-30',rangeEnd:'2026-12-06'}};
+ }};
+ context.myonReadCalendarRange=(...args)=>calls.push(args);
+ context.myonMountAgenda();
+ assert.deepEqual(calls,[['2026-11-30','2026-12-06',false]]);
+ delete context.matchMedia;
+});
+
+test('mobile retains the existing month view and calendar hooks',()=>{
+ const baseline=context.schedulePage('2026-12-04');
+ context.matchMedia=query=>({matches:query==='(max-width:900px)'});
+ const html=context.schedulePage('2026-12-04');
+ assert.equal(html,baseline);
+ assert.match(html,/data-range-start="2026-11-29" data-range-end="2027-01-02"/);
+ assert.doesNotMatch(html,/chapter-schedule-desktop|aria-label="주간 일정"/);
+ delete context.matchMedia;
+});
