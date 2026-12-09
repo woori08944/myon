@@ -69,11 +69,15 @@
             sessionStorage.setItem(loginKey, JSON.stringify({
               attempt, publicKey, sameTab: params.get('tab') === 'current', at: Date.now()
             }));
+            const hint = (params.get('hint') || '').trim();
             const authorize = new URL(authBase + '/authorize');
-            authorize.search = new URLSearchParams({
+            const authParams = {
               provider: 'google', redirect_to: callback, code_challenge: challenge,
-              code_challenge_method: 's256', scopes, prompt: 'select_account'
-            });
+              code_challenge_method: 's256', scopes
+            };
+            if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hint)) authParams.login_hint = hint;
+            else authParams.prompt = 'select_account';
+            authorize.search = new URLSearchParams(authParams);
             location.replace(authorize.href);
           } catch {
             showReturnLink('Google 로그인을 시작하지 못했어요. 설계사허브에서 다시 연결해 주세요.');
