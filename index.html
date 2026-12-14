@@ -154,7 +154,19 @@
 }
 #myon-garden-opening{--myon-welcome-oni:url("/myon-house/oni-leaf-14206659272be648.webp");}
 </style><link rel="preload" as="script" href="/myon-house/entry-c673069e54611ecb.js" integrity="sha256-xnMGnlRhHsu4QyHNXeHhAax4gh7EjDxwAmrhl4P3ofI=">
-<script>if((location.search==='?entry=today'&&location.hash==='#today')||(location.search==='?entry=house&village-room=home'&&location.hash==='#my-house'))document.documentElement.classList.add('direct39')</script><style>html.direct39{background:#f7f5ed}html.direct39 #myon-garden-opening{display:none!important}html.direct39::before{content:"";position:fixed;inset:0 0 auto;height:3px;background:#245744}</style></head><body><div id="myon-garden-opening" data-phase="gate">
+<script>(()=> {
+  if(location.search!=='?entry=today&oni=open'||location.hash!=='#today')return;
+  history.replaceState(history.state,'','/?entry=today#today');
+  let tries=0;
+  const ticket=setInterval(()=>{
+    if(++tries>300||location.hash!=='#today'||document.querySelector('#signin:not([hidden])')){clearInterval(ticket);return}
+    const sheet=document.getElementById('oniDeskSheet');
+    const fab=document.querySelector('#oniDock[data-companion] #oniFab[aria-controls="oniDeskSheet"]');
+    if(!window.myonVerifiedOwner||!sheet||!fab||fab.closest('[hidden],[inert]')||document.documentElement.classList.contains('myon-at-home'))return;
+    clearInterval(ticket);
+    if(!sheet.open&&!document.querySelector('dialog[open]'))fab.click();
+  },100);
+})();</script><script>if((location.search==='?entry=today'&&location.hash==='#today')||(location.search==='?entry=house&village-room=home'&&location.hash==='#my-house'))document.documentElement.classList.add('direct39')</script><style>html.direct39{background:#f7f5ed}html.direct39 #myon-garden-opening{display:none!important}html.direct39::before{content:"";position:fixed;inset:0 0 auto;height:3px;background:#245744}</style></head><body><div id="myon-garden-opening" data-phase="gate">
   <div class="myon-welcome-card">
     <div class="myon-welcome-visual" aria-hidden="true">
       <span class="myon-welcome-arch"></span><span class="myon-welcome-oni"></span>
